@@ -5,7 +5,7 @@
 #include "ecore/driver.h"
 #include "ecore/log.h"
 #include "ecore/ioctl.h"
-#include "ecore/diskpart.h"
+#include "ecore/part.h"
 #include "emisc/kvec.h"
 #include "emisc/fancymacro.h"
 
@@ -157,7 +157,7 @@ const char *eos_fs_detect_type(const char *bdev_path) {
 
   uint8_t part_type = 0;
   if (eos_dev_ioctl_call(dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_GET_PART_TYPE, &part_type) == 0) {
-    if (eos_diskpart_is_fat(part_type)) {
+    if (eos_part_is_fat(part_type)) {
       return "vfat";
     }
   }

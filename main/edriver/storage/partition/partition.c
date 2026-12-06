@@ -4,7 +4,7 @@
 #include <ff.h>
 
 #include "ecore/dev.h"
-#include "ecore/diskpart.h"
+#include "ecore/part.h"
 #include "ecore/driver.h"
 #include "ecore/ioctl.h"
 #include "ecore/vfs.h"
@@ -182,7 +182,7 @@ off_t driver_storage_partition_lseek(eos_dev_t *dev, int fd, off_t offset, int w
 // TODO: try to store it in a global  mtab
 static eos_dev_t *s_pdrv_map[FF_VOLUMES] = {NULL};
 
-eos_dev_t *eos_diskpart_pdrv_to_dev(unsigned char pdrv) {
+eos_dev_t *eos_part_pdrv_to_dev(unsigned char pdrv) {
   if (pdrv >= FF_VOLUMES)
     return NULL;
   return s_pdrv_map[pdrv];
@@ -371,7 +371,7 @@ bool driver_storage_partition_mount(eos_dev_t *dev, const char *path) {
   partition_state_t *state = dev->state;
   EOS_LOGI("Trying to mount %s to %s", dev->name, path);
 
-  if (state && state->info && eos_diskpart_is_fat(state->info->part_type))
+  if (state && state->info && eos_part_is_fat(state->info->part_type))
     return driver_storage_partition_fat_mount(dev, path);
 
   return false;

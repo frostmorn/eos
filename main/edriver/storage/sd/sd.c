@@ -10,7 +10,7 @@
 #endif
 
 #include "ecore/capsmgr.h"
-#include "ecore/diskpart.h"
+#include "ecore/part.h"
 #include "ecore/driver.h"
 #include "ecore/ioctl.h"
 #include "ecore/log.h"
@@ -172,7 +172,7 @@ bool driver_storage_sd_init(eos_dev_t *dev) {
 
   sdmmc_card_print_info(stdout, &state->card);
 
-  if (eos_diskpart_parse(dev, &state->part_table) != 0) {
+  if (eos_part_parse(dev, &state->part_table) != 0) {
     EOS_LOGE("Something happened during partition table reading\n");
     driver_storage_sd_shutdown(dev);
     return false;

@@ -137,38 +137,38 @@ typedef struct {
 } eos_part_table_t;
 
 // detect what's on the device and how many partitions
-int eos_diskpart_parse(eos_dev_t *dev, eos_part_table_t *out);
+int eos_part_parse(eos_dev_t *dev, eos_part_table_t *out);
 // get partition count
-uint32_t eos_diskpart_count(eos_part_table_t *dp);
+uint32_t eos_part_count(eos_part_table_t *dp);
 
 // get partition info by index
-int eos_diskpart_get(eos_part_table_t *dp, uint32_t idx,
+int eos_part_get(eos_part_table_t *dp, uint32_t idx,
                              eos_part_info_t *out);
 // ── Partition table creation ──────────────────────────────────
 
 // initialize a fresh MBR partition table on device
-int eos_diskpart_create(eos_dev_t *dev, eos_part_scheme_t scheme,
+int eos_part_create(eos_dev_t *dev, eos_part_scheme_t scheme,
                                 eos_part_table_t **out);
 
 // ── Partition management ──────────────────────────────────────
 
 // add a new partition
-int eos_diskpart_add(eos_part_table_t *dp, uint32_t lba_start,
+int eos_part_add(eos_part_table_t *dp, uint32_t lba_start,
                              uint32_t lba_size, eos_part_type_t part_type);
 
 // remove partition by index
-int eos_diskpart_remove(eos_part_table_t *dp, uint32_t idx);
+int eos_part_remove(eos_part_table_t *dp, uint32_t idx);
 
 // write partition table back to device
-int eos_diskpart_commit(eos_part_table_t *dp);
+int eos_part_commit(eos_part_table_t *dp);
 
 // calculate free/unpartitioned space
-int eos_diskpart_free_space(eos_part_table_t *dp,
+int eos_part_free_space(eos_part_table_t *dp,
                                     uint32_t *lba_start_out,
                                     uint32_t *lba_size_out);
 
-bool eos_diskpart_is_fat(eos_part_type_t type);
+bool eos_part_is_fat(eos_part_type_t type);
 
 // TODO: to be implemented
-eos_dev_t *eos_diskpart_pdrv_to_dev(unsigned char pdrv);
+eos_dev_t *eos_part_pdrv_to_dev(unsigned char pdrv);
 

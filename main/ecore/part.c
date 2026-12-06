@@ -1,4 +1,4 @@
-#include "diskpart.h"
+#include "part.h"
 #include "ecore/dev.h"
 #include "ecore/driver.h"
 #include "emisc/fancymacro.h"
@@ -30,13 +30,13 @@ typedef struct __attribute__((packed)) {
   uint8_t chs_last[3];
   uint32_t lba_start;
   uint32_t lba_size;
-} mbr_entry_t;
+} part_mbr_entry_t;
 
 typedef struct __attribute__((packed)) {
   uint8_t bootstrap[MBR_BOOTSTRAP_SIZE];
-  mbr_entry_t entries[4];
+  part_mbr_entry_t entries[4];
   uint16_t signature;
-} mbr_t;
+} part_mbr_t;
 
 // ── GPT structures ────────────────────────────────────────────
 
@@ -55,7 +55,7 @@ typedef struct __attribute__((packed)) {
   uint32_t num_part_entries;
   uint32_t part_entry_size;
   uint32_t part_array_crc32;
-} gpt_header_t;
+} part_gpt_header_t;
 
 typedef struct __attribute__((packed)) {
   uint8_t type_guid[GPT_GUID_SIZE];
@@ -64,7 +64,7 @@ typedef struct __attribute__((packed)) {
   uint64_t last_lba;
   uint64_t attributes;
   uint16_t name[GPT_NAME_CHARS]; // UTF-16LE
-} gpt_entry_t;
+} part_gpt_entry_t;
 
 // GPT type GUIDs that indicate used partitions (non-empty)
 static const uint8_t GPT_UNUSED_GUID[GPT_GUID_SIZE] = {0};
@@ -72,9 +72,9 @@ static const uint8_t GPT_UNUSED_GUID[GPT_GUID_SIZE] = {0};
 typedef struct {
   eos_part_type_t type;
   const char *str;
-} eos_part_type_desc_t;
+} part_type_desc_t;
 
-static const eos_part_type_desc_t PART_TYPE_DESCS[] = {
+static const part_type_desc_t PART_TYPE_DESCS[] = {
     {EOS_PART_EMPTY, "Empty"},
     {EOS_PART_FAT12, "FAT12"},
     {EOS_PART_FAT16_LT32MB, "FAT16 <32MB"},
@@ -144,21 +144,21 @@ const char *eos_part_type_str(eos_part_type_t type) {
 
 // ── Internal: sector I/O ──────────────────────────────────────
 
-static int read_sector(eos_dev_t *dev, uint32_t lba, void *buf,
+static int part_read_sector(eos_dev_t *dev, uint32_t lba, void *buf,
                        uint32_t count) {
   off_t offset = (off_t)lba * SECTOR_SIZE;
   size_t bytes = (size_t)count * SECTOR_SIZE;
-  EOS_LOGI("diskpart: READ lba=%lu count=%lu offset=%lld bytes=%lu",
+  EOS_LOGI("part: READ lba=%lu count=%lu offset=%lld bytes=%lu",
            (unsigned long)lba, (unsigned long)count, (long long)offset,
            (unsigned long)bytes);
 
   if (eos_dev_lseek(dev, EOS_DRV_FD, offset, SEEK_SET) != offset) {
-    EOS_LOGI("diskpart: READ seek FAILED offset=%lld", (long long)offset);
+    EOS_LOGI("part: READ seek FAILED offset=%lld", (long long)offset);
     errno = ENODEV;
     return -1;
   }
   if (eos_dev_read(dev, EOS_DRV_FD, buf, bytes) != (int)bytes) {
-    EOS_LOGI("diskpart: READ FAILED lba=%lu offset=%lld bytes=%lu",
+    EOS_LOGI("part: READ FAILED lba=%lu offset=%lld bytes=%lu",
              (unsigned long)lba, (long long)offset, (unsigned long)bytes);
     errno = EIO;
     return -1;
@@ -166,20 +166,20 @@ static int read_sector(eos_dev_t *dev, uint32_t lba, void *buf,
   return 0;
 }
 
-static int write_sector(eos_dev_t *dev, uint32_t lba, const void *buf,
+static int part_write_sector(eos_dev_t *dev, uint32_t lba, const void *buf,
                         uint32_t count) {
   off_t offset = (off_t)lba * SECTOR_SIZE;
   size_t bytes = (size_t)count * SECTOR_SIZE;
-  EOS_LOGI("diskpart: WRITE lba=%lu count=%lu offset=%lld bytes=%lu",
+  EOS_LOGI("part: WRITE lba=%lu count=%lu offset=%lld bytes=%lu",
            (unsigned long)lba, (unsigned long)count, (long long)offset,
            (unsigned long)bytes);
   if (eos_dev_lseek(dev, EOS_DRV_FD, offset, SEEK_SET) != offset) {
-    EOS_LOGI("diskpart: WRITE seek FAILED offset=%lld", (long long)offset);
+    EOS_LOGI("part: WRITE seek FAILED offset=%lld", (long long)offset);
     errno = ENODEV;
     return -1;
   }
   if (eos_dev_write(dev, EOS_DRV_FD, (void *)buf, bytes) != (int)bytes) {
-    EOS_LOGI("diskpart: WRITE FAILED lba=%lu offset=%lld bytes=%lu",
+    EOS_LOGI("part: WRITE FAILED lba=%lu offset=%lld bytes=%lu",
              (unsigned long)lba, (long long)offset, (unsigned long)bytes);
     errno = EIO;
     return -1;
@@ -189,15 +189,15 @@ static int write_sector(eos_dev_t *dev, uint32_t lba, const void *buf,
 
 // ── Internal: MBR parsing ─────────────────────────────────────
 
-static int parse_mbr(eos_part_table_t *dp) {
-  mbr_t mbr;
-  int err = read_sector(dp->dev, 0, &mbr, 1);
+static int part_parse_mbr(eos_part_table_t *dp) {
+  part_mbr_t mbr;
+  int err = part_read_sector(dp->dev, 0, &mbr, 1);
   if (err != 0)
     return err;
 
   dp->count = 0;
   for (int i = 0; i < 4; i++) {
-    mbr_entry_t *e = &mbr.entries[i];
+    part_mbr_entry_t *e = &mbr.entries[i];
     if (e->part_type == 0x00 || e->lba_size == 0)
       continue;
     if (dp->count >= EOS_MAX_PARTITIONS)
@@ -304,13 +304,13 @@ static eos_part_type_t gpt_guid_to_part_type(const uint8_t guid[GPT_GUID_SIZE]) 
 
 // ── Internal: GPT parsing ─────────────────────────────────────
 
-static int parse_gpt(eos_part_table_t *dp) {
+static int part_parse_gpt(eos_part_table_t *dp) {
   uint8_t sector[SECTOR_SIZE];
-  int err = read_sector(dp->dev, GPT_HEADER_LBA, sector, 1);
+  int err = part_read_sector(dp->dev, GPT_HEADER_LBA, sector, 1);
   if (err != 0)
     return err;
 
-  gpt_header_t *hdr = (gpt_header_t *)sector;
+  part_gpt_header_t *hdr = (part_gpt_header_t *)sector;
   if (hdr->signature != GPT_SIGNATURE) {
     errno = ENODEV;
     return -1;
@@ -327,10 +327,10 @@ static int parse_gpt(eos_part_table_t *dp) {
     uint32_t offset = (i % entries_per_sector) * hdr->part_entry_size;
 
     uint8_t entry_sector[SECTOR_SIZE];
-    err = read_sector(dp->dev, lba, entry_sector, 1);
+    err = part_read_sector(dp->dev, lba, entry_sector, 1);
     if (err != 0)
       return err;
-    gpt_entry_t *e = (gpt_entry_t *)(entry_sector + offset);
+    part_gpt_entry_t *e = (part_gpt_entry_t *)(entry_sector + offset);
 
     // skip empty entries
     if (memcmp(e->type_guid, GPT_UNUSED_GUID, 16) == 0)
@@ -348,9 +348,9 @@ static int parse_gpt(eos_part_table_t *dp) {
 
 // ── Internal: detection ───────────────────────────────────────
 
-static eos_part_scheme_t detect_scheme(eos_dev_t *dev) {
+static eos_part_scheme_t part_detect_scheme(eos_dev_t *dev) {
   uint8_t sector[SECTOR_SIZE];
-  if (read_sector(dev, 0, sector, 1) != 0)
+  if (part_read_sector(dev, 0, sector, 1) != 0)
     return EOS_PART_SCHEME_UNKNOWN;
 
   // Endianess?
@@ -359,7 +359,7 @@ static eos_part_scheme_t detect_scheme(eos_dev_t *dev) {
     return EOS_PART_SCHEME_RAW;
 
   // GPT protective MBR — first partition type is 0xEE
-  mbr_t *mbr = (mbr_t *)sector;
+  part_mbr_t *mbr = (part_mbr_t *)sector;
   if (mbr->entries[0].part_type == GPT_PROTECTIVE)
     return EOS_PART_SCHEME_GPT;
 
@@ -368,20 +368,20 @@ static eos_part_scheme_t detect_scheme(eos_dev_t *dev) {
 
 // ── Public API ────────────────────────────────────────────────
 
-int eos_diskpart_parse(eos_dev_t *dev, eos_part_table_t *out) {
+int eos_part_parse(eos_dev_t *dev, eos_part_table_t *out) {
   out->dev = dev;
-  out->scheme = detect_scheme(dev);
+  out->scheme = part_detect_scheme(dev);
 
-  EOS_LOGI("diskpart: scheme = %s", eos_part_scheme_str(out->scheme));
+  EOS_LOGI("part: scheme = %s", eos_part_scheme_str(out->scheme));
 
   int err = 0;
 
   switch (out->scheme) {
   case EOS_PART_SCHEME_MBR:
-    err = parse_mbr(out);
+    err = part_parse_mbr(out);
     break;
   case EOS_PART_SCHEME_GPT:
-    err = parse_gpt(out);
+    err = part_parse_gpt(out);
     break;
   case EOS_PART_SCHEME_RAW:
     // whole device is one partition
@@ -396,10 +396,10 @@ int eos_diskpart_parse(eos_dev_t *dev, eos_part_table_t *out) {
     return -1;
   }
 
-  EOS_LOGI("diskpart: found %lu partition(s)", (unsigned long)out->count);
+  EOS_LOGI("part: found %lu partition(s)", (unsigned long)out->count);
 
   for (uint32_t i = 0; i < out->count; i++){
-    EOS_LOGI("diskpart: partition %d -> lba_start = %d; lba_size = %d", 
+    EOS_LOGI("part: partition %d -> lba_start = %d; lba_size = %d", 
       (int)i, 
       (int)out->parts[i].lba_start, 
       (int)out->parts[i].lba_size
@@ -415,13 +415,13 @@ int eos_diskpart_parse(eos_dev_t *dev, eos_part_table_t *out) {
   return err;
 }
 
-uint32_t eos_diskpart_count(eos_part_table_t *dp) {
+uint32_t eos_part_count(eos_part_table_t *dp) {
   if (!dp)
     return 0;
   return dp->count;
 }
 
-int eos_diskpart_get(eos_part_table_t *dp, uint32_t idx,
+int eos_part_get(eos_part_table_t *dp, uint32_t idx,
                      eos_part_info_t *out) {
   if (!dp || !out) {
     errno = EINVAL;
@@ -437,7 +437,7 @@ int eos_diskpart_get(eos_part_table_t *dp, uint32_t idx,
 
 // ── Partition management ──────────────────────────────────────
 
-int eos_diskpart_create(eos_dev_t *dev, eos_part_scheme_t scheme,
+int eos_part_create(eos_dev_t *dev, eos_part_scheme_t scheme,
                         eos_part_table_t **out) {
   if (!dev || !out) {
     errno = EINVAL;
@@ -462,7 +462,7 @@ int eos_diskpart_create(eos_dev_t *dev, eos_part_scheme_t scheme,
   return 0;
 }
 
-int eos_diskpart_add(eos_part_table_t *dp, uint32_t lba_start,
+int eos_part_add(eos_part_table_t *dp, uint32_t lba_start,
                      uint32_t lba_size, eos_part_type_t part_type) {
   if (!dp) {
     errno = EINVAL;
@@ -494,7 +494,7 @@ int eos_diskpart_add(eos_part_table_t *dp, uint32_t lba_start,
   return 0;
 }
 
-int eos_diskpart_remove(eos_part_table_t *dp, uint32_t idx) {
+int eos_part_remove(eos_part_table_t *dp, uint32_t idx) {
   if (!dp) {
     errno = EINVAL;
     return -1;
@@ -512,7 +512,7 @@ int eos_diskpart_remove(eos_part_table_t *dp, uint32_t idx) {
   return 0;
 }
 
-int eos_diskpart_commit(eos_part_table_t *dp) {
+int eos_part_commit(eos_part_table_t *dp) {
   if (!dp) {
     errno = EINVAL;
     return -1;
@@ -526,7 +526,7 @@ int eos_diskpart_commit(eos_part_table_t *dp) {
   uint8_t sector[SECTOR_SIZE];
   memset(sector, 0, sizeof(sector));
 
-  mbr_t *mbr = (mbr_t *)sector;
+  part_mbr_t *mbr = (part_mbr_t *)sector;
   *(uint16_t *)(sector + MBR_SIG_OFFSET) = MBR_SIGNATURE;
 
   for (uint32_t i = 0; i < dp->count && i < 4; i++) {
@@ -537,10 +537,10 @@ int eos_diskpart_commit(eos_part_table_t *dp) {
     // CHS fields left as zero — LBA mode used universally
   }
 
-  return write_sector(dp->dev, 0, sector, 1);
+  return part_write_sector(dp->dev, 0, sector, 1);
 }
 
-int eos_diskpart_free_space(eos_part_table_t *dp,
+int eos_part_free_space(eos_part_table_t *dp,
                             uint32_t *lba_start_out,
                             uint32_t *lba_size_out) {
   if (!dp || !lba_start_out || !lba_size_out) {
@@ -571,7 +571,7 @@ int eos_diskpart_free_space(eos_part_table_t *dp,
   return 0;
 }
 
-bool eos_diskpart_is_fat(eos_part_type_t type){
+bool eos_part_is_fat(eos_part_type_t type){
   switch(type){
     case EOS_PART_FAT12:; 
     case EOS_PART_FAT16_LT32MB:;

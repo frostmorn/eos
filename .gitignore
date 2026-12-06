@@ -18,3 +18,4 @@ __pycache__/
 *.elf
 *.o
 init.sh
+compile_commands.json
