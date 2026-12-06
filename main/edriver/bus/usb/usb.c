@@ -1,9 +1,8 @@
-#include "includes.h"
 #ifdef EOS_DRV_BUS_USB_ENABLED
 
 #include "ecore/capsmgr.h"
 #include "ecore/dev.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/fs.h"
 #include "ecore/ioctl.h"
 #include "ecore/log.h"

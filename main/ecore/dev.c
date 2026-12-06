@@ -1,6 +1,6 @@
 #include "dev.h"
 #include "ecore/capsmgr.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/fs.h"
 #include "ecore/proc.h"
 #include <errno.h>

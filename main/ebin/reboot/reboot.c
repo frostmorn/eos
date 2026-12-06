@@ -1,8 +1,8 @@
-#include "includes.h"
 #include "reboot.h"
 #include "ecore/bin.h"
 #include "ecore/kcmd.h"
 #include "ecore/proc.h"
+#include "emisc/fancymacro.h"
 
 #include <errno.h>
 #include <stdio.h>

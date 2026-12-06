@@ -1,4 +1,3 @@
-#include "includes.h"
 #ifdef EOS_DRV_DISPLAY_ST7789_ENABLED
 
 #include <driver/gpio.h>
@@ -11,7 +10,7 @@
 #include <freertos/semphr.h>
 
 #include "ecore/capsmgr.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/ioctl.h"
 #include "emisc/psram_alloc.h"
 

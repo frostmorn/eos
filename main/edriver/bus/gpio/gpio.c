@@ -1,4 +1,3 @@
-#include "includes.h"
 #ifdef EOS_DRV_BUS_GPIO_ENABLED
 ///////////////////////////////////////////////////////////////////////
 // GPIO DRIVER FOR EOS
@@ -11,7 +10,7 @@
 
 #include "ecore/capsmgr.h"
 #include "ecore/dev.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/ioctl.h"
 #include "emisc/fancymacro.h"
 #include "emisc/psram_alloc.h"

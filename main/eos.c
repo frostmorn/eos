@@ -6,6 +6,9 @@
 #include "ecore/log.h"
 #include "ecore/proc.h"
 #include "ecore/vfs.h"
+
+#include "emisc/fancymacro.h"
+
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>

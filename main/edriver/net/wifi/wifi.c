@@ -1,8 +1,7 @@
-#include "includes.h"
 #ifdef EOS_DRV_NET_WIFI_ENABLED
 
 #include "ecore/dev.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/ioctl.h"
 #include "ecore/log.h"
 #include "ecore/netif.h"

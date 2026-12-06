@@ -1,11 +1,9 @@
-#include "includes.h"
 #include "ecore/bin.h"
 #include "ecore/ioctl.h"
 #include "ecore/netif.h"
 #include "emisc/fancymacro.h"
 #include "emisc/strlimits.h"
-
-#include <errno.h>
+#include "emisc/netmisc.h"
 #include <fcntl.h>
 #include <stdbool.h>
 #include <stdint.h>

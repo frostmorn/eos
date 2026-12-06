@@ -1,3 +1,5 @@
+#ifdef EOS_DRV_STORAGE_PARTITION_ENABLED
+
 #include <diskio.h>
 #include <diskio_impl.h>
 #include <esp_vfs_fat.h>
@@ -5,13 +7,11 @@
 
 #include "ecore/dev.h"
 #include "ecore/part.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/ioctl.h"
 #include "ecore/vfs.h"
 #include "emisc/psram_alloc.h"
-#include "includes.h"
 
-#ifdef EOS_DRV_STORAGE_PARTITION_ENABLED
 
 // ── State ─────────────────────────────────────────────────────
 

@@ -1,5 +1,5 @@
 #include "capsmgr.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "emisc/fancymacro.h"
 #include "emisc/kvec.h"
 #include "pregen.h"

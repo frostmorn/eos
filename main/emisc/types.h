@@ -1,6 +1,7 @@
 #pragma once
-#include "includes.h"
 
+#include <string.h>
+#include <stdint.h>
 // Pin representation
 typedef struct {
   char *key;

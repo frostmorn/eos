@@ -1,7 +1,6 @@
-#include "includes.h"
 #ifdef EOS_DRV_USB_MTP_ENABLED
 
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/ioctl.h"
 #include "ecore/log.h"
 #include "ecore/vfs.h"

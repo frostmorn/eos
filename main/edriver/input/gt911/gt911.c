@@ -1,4 +1,3 @@
-#include "includes.h"
 #ifdef EOS_DRV_INPUT_GT911_ENABLED
 
 #include <driver/gpio.h>
@@ -14,7 +13,7 @@
 
 #include "ecore/capsmgr.h"
 #include "ecore/dev.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/input.h"
 #include "ecore/ioctl.h"
 #include "ecore/log.h"

@@ -1,9 +1,7 @@
 #include "ecore/display.h"
-#include "ecore/dev.h"
-#include "ecore/log.h"
 #include "ecore/proc.h"
 #include "emisc/strlimits.h"
-
+#include "emisc/fancymacro.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>

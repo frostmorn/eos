@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdint.h>
+
 typedef enum{
   EOS_INPUT_EVENT_KEYBOARD,
   EOS_INPUT_EVENT_TOUCH

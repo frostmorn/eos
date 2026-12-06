@@ -1,10 +1,8 @@
-#include "includes.h"
 #include "ecore/bin.h"
 #include "ecore/ioctl.h"
 #include "ecore/netif.h"
 #include "emisc/netmisc.h"
 #include "ebin/wlanctl/wlanctl.h"
-#include <errno.h>
 #include <fcntl.h>
 #include <stdbool.h>
 #include <stdio.h>

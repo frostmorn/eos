@@ -1,7 +1,6 @@
-#include "includes.h"
-
 #ifdef EOS_DRV_BUS_ROOT_ENABLED
-#include "ecore/driver.h"
+
+#include "ecore/drv.h"
 #include "ecore/ioctl.h"
 
 // Root bus driver representing the origin point of our device tree

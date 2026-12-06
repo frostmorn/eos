@@ -1,4 +1,3 @@
-#include "includes.h"
 #ifdef EOS_DRV_DISPLAY_QEMU_RGB_ENABLED
 
 #include <esp_err.h>
@@ -12,7 +11,7 @@
 #include <freertos/semphr.h>
 
 #include "ecore/dev.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/ioctl.h"
 #include "emisc/psram_alloc.h"
 

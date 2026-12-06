@@ -1,7 +1,6 @@
-#include "includes.h"
 #include "ecore/kcmd.h"
-#include "ecore/log.h"
 #include "ecore/proc.h"
+#include "emisc/fancymacro.h"
 
 #include "esp_attr.h"
 #include "esp_crc.h"

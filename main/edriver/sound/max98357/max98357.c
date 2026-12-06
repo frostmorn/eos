@@ -1,4 +1,3 @@
-#include "includes.h"
 #ifdef EOS_DRV_SOUND_MAX98357_ENABLED
 
 #include <errno.h>
@@ -16,7 +15,7 @@
 #include <freertos/semphr.h>
 
 #include "ecore/capsmgr.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/ioctl.h"
 #include "ecore/log.h"
 #include "emisc/fancymacro.h"

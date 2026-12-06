@@ -1,13 +1,14 @@
 #include "procfs.h"
 #include "ecore/capsmgr.h"
 #include "ecore/dev.h"
-#include "ecore/driver.h"
-#include "ecore/log.h"
+#include "ecore/drv.h"
 #include "ecore/proc.h"
 #include "ecore/fs.h"
 #include "emisc/kvec.h"
 #include "emisc/psram_alloc.h"
 #include "emisc/strlimits.h"
+#include "emisc/fancymacro.h"
+
 #include <ctype.h>
 #include <dirent.h>
 #include <driver/gpio.h>

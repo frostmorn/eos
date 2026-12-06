@@ -4,7 +4,6 @@
 // LVGL Framebuffer & Keyboard Input Support
 ///////////////////////////////////////////////////////
 
-#include "includes.h"
 #include "ecore/input.h"
 #include "ecore/ioctl.h"
 #include <lvgl.h>

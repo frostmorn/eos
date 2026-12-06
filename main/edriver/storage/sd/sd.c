@@ -1,4 +1,3 @@
-#include "includes.h"
 #ifdef EOS_DRV_STORAGE_SD_ENABLED
 
 #include <driver/sdspi_host.h>
@@ -11,7 +10,7 @@
 
 #include "ecore/capsmgr.h"
 #include "ecore/part.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/ioctl.h"
 #include "ecore/log.h"
 #include "emisc/fancymacro.h"

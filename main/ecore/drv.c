@@ -1,4 +1,4 @@
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/dev.h"
 #include "ecore/fapi.h"
 #include "ecore/ioctl.h"

@@ -11,7 +11,7 @@
 #include <driver/ledc.h>
 
 #include "ecore/dev.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/ioctl.h"
 
 #define EOS_PWM_DEFAULT_FREQ_HZ       5000
@@ -46,4 +46,5 @@ ssize_t driver_bus_pwm_read(eos_dev_t *dev, int fd, void *buf, size_t count);
 ssize_t driver_bus_pwm_write(eos_dev_t *dev, int fd, const void *buf, size_t count);
 int driver_bus_pwm_ioctl(eos_dev_t *dev, int fd, int request, va_list args);
 
+// NOTE: used by some of display drivers
 extern const eos_drv_t driver_bus_pwm;

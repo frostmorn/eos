@@ -1,8 +1,7 @@
-#include "includes.h"
 #ifdef EOS_DRV_BUS_SPI_ENABLED
 
 #include "ecore/ioctl.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/capsmgr.h"
 #include "emisc/psram_alloc.h"
 #include <driver/spi_master.h>

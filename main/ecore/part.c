@@ -1,6 +1,6 @@
 #include "part.h"
 #include "ecore/dev.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "emisc/fancymacro.h"
 #include "emisc/psram_alloc.h"
 #include <stdlib.h>

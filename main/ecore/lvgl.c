@@ -2,6 +2,7 @@
 #include "ecore/proc.h"
 #include "emisc/fancymacro.h"
 #include "emisc/psram_alloc.h"
+#include "emisc/strlimits.h"
 
 #include <errno.h>
 #include <fcntl.h>

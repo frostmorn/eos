@@ -1,4 +1,3 @@
-#include "includes.h"
 #ifdef EOS_DRV_BUS_SDIO_ENABLED
 
 #include <errno.h>
@@ -28,7 +27,7 @@
 
 #include "ecore/capsmgr.h"
 #include "ecore/dev.h"
-#include "ecore/driver.h"
+#include "ecore/drv.h"
 #include "ecore/ioctl.h"
 #include "ecore/log.h"
 #include "emisc/fancymacro.h"
