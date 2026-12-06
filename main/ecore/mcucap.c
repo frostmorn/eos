@@ -142,7 +142,7 @@ int32_t eos_mcucap_get_max_id(eos_mcucap_type_t type) {
   }
 }
 
-static void format_owner(eos_dev_t *dev, const char *owner_label, char *out,
+static void mcucap_format_owner(eos_dev_t *dev, const char *owner_label, char *out,
                          size_t out_len) {
   if (owner_label && owner_label[0] != '\0') {
     strncpy(out, owner_label, out_len - 1);
@@ -179,7 +179,7 @@ bool eos_mcucap_claim_ext(eos_mcucap_type_t type, int32_t no, eos_dev_t *dev,
   mcucap_lock();
 
   char req_owner[EOS_MCUCAP_OWNER_MAX];
-  format_owner(dev, owner_label, req_owner, sizeof(req_owner));
+  mcucap_format_owner(dev, owner_label, req_owner, sizeof(req_owner));
 
   // Seek if cap already claimed
   for (size_t i = 0; i < kv_size(mcucap); i++) {
