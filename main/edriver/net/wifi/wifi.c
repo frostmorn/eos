@@ -78,7 +78,7 @@ static void IRAM_ATTR wifi_promisc_rx_cb(void *buf, wifi_promiscuous_pkt_type_t 
 
   BaseType_t high_task_wakeup = pdFALSE;
   if (xSemaphoreTakeFromISR(st->state_mutex, &high_task_wakeup) == pdTRUE) {
-    if (st->count < RAW_PACKET_QUEUE_SIZE) {
+    if (st->count < EOS_RAW_PACKET_QUEUE_SIZE) {
       eos_wifi_raw_packet_t *item = &st->packets[st->head];
       item->rssi = (int8_t)pkt->rx_ctrl.rssi;
       item->channel = (uint8_t)pkt->rx_ctrl.channel;
@@ -124,7 +124,7 @@ static void IRAM_ATTR wifi_promisc_rx_cb(void *buf, wifi_promiscuous_pkt_type_t 
         memset(item->addr3, 0, 6);
       }
 
-      st->head = (st->head + 1) % RAW_PACKET_QUEUE_SIZE;
+      st->head = (st->head + 1) % EOS_RAW_PACKET_QUEUE_SIZE;
       st->count++;
 
       if (st->sem_rx) {
@@ -168,7 +168,7 @@ static void wifi_event_handler(void *arg, esp_event_base_t event_base,
         st->sta_ap_info.connected = false;
         EOS_LOGW("wifi: disconnected from AP, reason: %d", event->reason);
         if (st->wifi_event_group) {
-          xEventGroupSetBits(st->wifi_event_group, WIFI_FAIL_BIT);
+          xEventGroupSetBits(st->wifi_event_group, EOS_WIFI_FAIL_BIT);
         }
         break;
       }
@@ -191,7 +191,7 @@ static void wifi_event_handler(void *arg, esp_event_base_t event_base,
         EOS_LOGI("wifi: scan completed event received (status=%lu, ap_count=%u)",
                  scan_evt ? scan_evt->status : 0, scan_evt ? scan_evt->number : 0);
         if (st->wifi_event_group) {
-          xEventGroupSetBits(st->wifi_event_group, WIFI_SCAN_DONE_BIT);
+          xEventGroupSetBits(st->wifi_event_group, EOS_WIFI_SCAN_DONE_BIT);
         }
         break;
       }
@@ -204,7 +204,7 @@ static void wifi_event_handler(void *arg, esp_event_base_t event_base,
       st->sta_connected = true;
       EOS_LOGI("wifi: got IP address: " IPSTR, IP2STR(&event->ip_info.ip));
       if (st->wifi_event_group) {
-        xEventGroupSetBits(st->wifi_event_group, WIFI_CONNECTED_BIT);
+        xEventGroupSetBits(st->wifi_event_group, EOS_WIFI_CONNECTED_BIT);
       }
 #if defined(IP_NAPT) && IP_NAPT
       if (st->napt_enabled) {
@@ -630,7 +630,7 @@ ssize_t driver_net_wifi_read(eos_dev_t *dev, int fd, void *dst, size_t size) {
 
   eos_wifi_raw_packet_t *item = &st->packets[st->tail];
   memcpy(dst, item, sizeof(eos_wifi_raw_packet_t));
-  st->tail = (st->tail + 1) % RAW_PACKET_QUEUE_SIZE;
+  st->tail = (st->tail + 1) % EOS_RAW_PACKET_QUEUE_SIZE;
   st->count--;
 
   xSemaphoreGive(st->state_mutex);
@@ -814,7 +814,7 @@ static int wifi_ioctl_scan_start(wifi_radio_state_t *st, va_list args) {
 
   EventGroupHandle_t evg = st->wifi_event_group;
   if (evg) {
-    xEventGroupClearBits(evg, WIFI_SCAN_DONE_BIT);
+    xEventGroupClearBits(evg, EOS_WIFI_SCAN_DONE_BIT);
   }
 
   esp_err_t err = esp_wifi_scan_start(p_scfg, false);
@@ -827,7 +827,7 @@ static int wifi_ioctl_scan_start(wifi_radio_state_t *st, va_list args) {
     }
   } else if (evg) {
     EOS_LOGI("wifi: waiting for scan completion...");
-    xEventGroupWaitBits(evg, WIFI_SCAN_DONE_BIT, pdTRUE, pdFALSE, pdMS_TO_TICKS(EOS_DEFAULT_TIMEOUT_MS));
+    xEventGroupWaitBits(evg, EOS_WIFI_SCAN_DONE_BIT, pdTRUE, pdFALSE, pdMS_TO_TICKS(EOS_DEFAULT_TIMEOUT_MS));
   }
 
   uint16_t ap_count = 0;
@@ -926,10 +926,10 @@ static int wifi_ioctl_promisc(wifi_radio_state_t *st, int cmd, va_list args) {
 
   if (cfg->enable) {
     if (!st->packets) {
-      st->packets = eos_psram_calloc_prefer(RAW_PACKET_QUEUE_SIZE, sizeof(eos_wifi_raw_packet_t));
+      st->packets = eos_psram_calloc_prefer(EOS_RAW_PACKET_QUEUE_SIZE, sizeof(eos_wifi_raw_packet_t));
       if (!st->packets) {
         EOS_LOGE("wifi: failed to allocate raw packet queue (%u bytes)",
-                 (unsigned)(RAW_PACKET_QUEUE_SIZE * sizeof(eos_wifi_raw_packet_t)));
+                 (unsigned)(EOS_RAW_PACKET_QUEUE_SIZE * sizeof(eos_wifi_raw_packet_t)));
         st->promisc_enabled = false;
         return -1;
       }
@@ -1031,12 +1031,12 @@ static int wifi_ioctl_connect_info(wifi_radio_state_t *st, int cmd, va_list args
       uint32_t timeout_ms = va_arg(args, uint32_t);
       if (!st->wifi_event_group) return -1;
       if (timeout_ms == 0) timeout_ms = EOS_DEFAULT_TIMEOUT_MS;
-      xEventGroupClearBits(st->wifi_event_group, WIFI_CONNECTED_BIT | WIFI_FAIL_BIT);
+      xEventGroupClearBits(st->wifi_event_group, EOS_WIFI_CONNECTED_BIT | EOS_WIFI_FAIL_BIT);
       EventBits_t bits = xEventGroupWaitBits(st->wifi_event_group,
-                                             WIFI_CONNECTED_BIT | WIFI_FAIL_BIT,
+                                             EOS_WIFI_CONNECTED_BIT | EOS_WIFI_FAIL_BIT,
                                              pdFALSE, pdFALSE,
                                              pdMS_TO_TICKS(timeout_ms));
-      return (bits & WIFI_CONNECTED_BIT) ? 0 : -1;
+      return (bits & EOS_WIFI_CONNECTED_BIT) ? 0 : -1;
     }
     case EOS_WIFI_IOCTL_GET_CONNECTED_INFO: {
       eos_sta_ap_info_t *out_info = va_arg(args, eos_sta_ap_info_t *);

@@ -68,7 +68,7 @@ static void net_dialog_cancel_cb(const char *text, void *user_data) {
   net_app_t *app = (net_app_t *)user_data;
   if (!app) return;
   app->logic.dialog_active = false;
-  app->logic.dialog_type = DIALOG_NONE;
+  app->logic.dialog_type = NET_DIALOG_NONE;
   app->dialog_overlay = NULL;
   app->rebuild_pending = true;
 }
@@ -79,25 +79,25 @@ static void net_dialog_submit_cb(const char *text, void *user_data) {
 
   net_dialog_type_t dtype = app->logic.dialog_type;
   app->logic.dialog_active = false;
-  app->logic.dialog_type = DIALOG_NONE;
+  app->logic.dialog_type = NET_DIALOG_NONE;
   app->dialog_overlay = NULL;
 
-  if (dtype == DIALOG_CONNECT_AP_PW && text) {
+  if (dtype == NET_DIALOG_CONNECT_AP_PW && text) {
     int idx = app->logic.dialog_ap_idx;
     if (idx >= 0 && idx < app->logic.ap_count) {
       net_logic_connect_ap(&app->logic, app->logic.aps[idx].ssid, text);
     }
-  } else if (dtype == DIALOG_MANUAL_SSID && text && text[0]) {
+  } else if (dtype == NET_DIALOG_MANUAL_SSID && text && text[0]) {
     strlcpy(app->logic.connect_ssid, text, sizeof(app->logic.connect_ssid));
-    net_open_dialog(app, DIALOG_MANUAL_PW, "Manual Connect", "Enter Password (empty=Open):", "", true);
+    net_open_dialog(app, NET_DIALOG_MANUAL_PW, "Manual Connect", "Enter Password (empty=Open):", "", true);
     return;
-  } else if (dtype == DIALOG_MANUAL_PW) {
+  } else if (dtype == NET_DIALOG_MANUAL_PW) {
     net_logic_connect_ap(&app->logic, app->logic.connect_ssid, text ? text : "");
-  } else if (dtype == DIALOG_AP_SSID && text && text[0]) {
+  } else if (dtype == NET_DIALOG_AP_SSID && text && text[0]) {
     net_logic_set_ap_ssid(&app->logic, text);
-  } else if (dtype == DIALOG_AP_PASS && text) {
+  } else if (dtype == NET_DIALOG_AP_PASS && text) {
     net_logic_set_ap_pass(&app->logic, text);
-  } else if (dtype == DIALOG_STA_STATIC_IP && text && text[0]) {
+  } else if (dtype == NET_DIALOG_STA_STATIC_IP && text && text[0]) {
     net_logic_set_sta_static_ip(&app->logic, text);
   }
   app->rebuild_pending = true;
@@ -147,12 +147,12 @@ static void handle_sta_act(net_app_t *app, int id) {
   if (id == NET_ACT_RADIO) net_logic_toggle_radio(&app->logic);
   else if (id == NET_ACT_DHCPC) net_logic_toggle_dhcpc(&app->logic);
   else if (id == NET_ACT_STATIC_IP) {
-    net_open_dialog(app, DIALOG_STA_STATIC_IP, "Static IP", "Enter IP (e.g. 192.168.1.50):", "", false);
+    net_open_dialog(app, NET_DIALOG_STA_STATIC_IP, "Static IP", "Enter IP (e.g. 192.168.1.50):", "", false);
     return;
   } else if (id == NET_ACT_DISCONNECT) net_logic_disconnect(&app->logic);
   else if (id == NET_ACT_SCAN) net_logic_scan(&app->logic);
   else if (id == NET_ACT_MANUAL_CONNECT) {
-    net_open_dialog(app, DIALOG_MANUAL_SSID, "Manual Connect", "Enter SSID:", "", false);
+    net_open_dialog(app, NET_DIALOG_MANUAL_SSID, "Manual Connect", "Enter SSID:", "", false);
     return;
   } else if (id >= NET_ACT_AP_BASE && id < NET_ACT_AP_BASE + app->logic.ap_count) {
     int idx = id - NET_ACT_AP_BASE;
@@ -160,7 +160,7 @@ static void handle_sta_act(net_app_t *app, int id) {
       net_logic_connect_ap(&app->logic, app->logic.aps[idx].ssid, "");
     } else {
       app->logic.dialog_ap_idx = idx;
-      net_open_dialog(app, DIALOG_CONNECT_AP_PW, app->logic.aps[idx].ssid, "Enter Wi-Fi Password:", "", true);
+      net_open_dialog(app, NET_DIALOG_CONNECT_AP_PW, app->logic.aps[idx].ssid, "Enter Wi-Fi Password:", "", true);
       return;
     }
   }
@@ -171,10 +171,10 @@ static void handle_ap_act(net_app_t *app, int id) {
   if (id == NET_ACT_AP_TOGGLE) net_logic_toggle_ap(&app->logic);
   else if (id == NET_ACT_DHCPS) net_logic_toggle_dhcps(&app->logic);
   else if (id == NET_ACT_AP_SSID) {
-    net_open_dialog(app, DIALOG_AP_SSID, "SoftAP SSID", "Enter Hotspot SSID:", app->logic.ap_cfg.ssid, false);
+    net_open_dialog(app, NET_DIALOG_AP_SSID, "SoftAP SSID", "Enter Hotspot SSID:", app->logic.ap_cfg.ssid, false);
     return;
   } else if (id == NET_ACT_AP_PASS) {
-    net_open_dialog(app, DIALOG_AP_PASS, "SoftAP Password", "Enter Password (min 8 chars):", app->logic.ap_cfg.password, true);
+    net_open_dialog(app, NET_DIALOG_AP_PASS, "SoftAP Password", "Enter Password (min 8 chars):", app->logic.ap_cfg.password, true);
     return;
   } else if (id == NET_ACT_AP_CHAN) net_logic_cycle_ap_chan(&app->logic);
   else if (id == NET_ACT_AP_SEC) net_logic_toggle_ap_security(&app->logic);

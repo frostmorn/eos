@@ -21,7 +21,7 @@ static int bridge_set_napt(bool enable) {
 typedef struct {
   bool is_up;
   bool napt_enabled;
-  char ports[BRIDGE_MAX_PORTS][EOS_XSMALL_STR_LEN];
+  char ports[EOS_BRIDGE_MAX_PORTS][EOS_XSMALL_STR_LEN];
   uint8_t port_count;
   char napt_uplink[EOS_XSMALL_STR_LEN];
   eos_netif_ip_info_t ip_info;
@@ -103,7 +103,7 @@ static int bridge_ioctl_add_if(eos_dev_t *dev, bridge_state_t *st, va_list args)
     }
   }
 
-  if (st->port_count >= BRIDGE_MAX_PORTS) {
+  if (st->port_count >= EOS_BRIDGE_MAX_PORTS) {
     errno = ENOSPC;
     return -1;
   }

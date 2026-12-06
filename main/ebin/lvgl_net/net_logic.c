@@ -148,7 +148,7 @@ bool net_logic_ioctl_set_promisc(bool on) {
 void net_logic_init(net_logic_t *logic) {
   if (!logic) return;
   memset(logic, 0, sizeof(*logic));
-  logic->cur_tab = TAB_STA;
+  logic->cur_tab = NET_TAB_STA;
   logic->sel_idx = 0;
   net_logic_ioctl_get_ap_config(&logic->ap_cfg);
   net_logic_refresh_state(logic);

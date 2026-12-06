@@ -16,7 +16,7 @@
 int test_disp_rgb888_main(int argc, char **argv) {
   (void)argc;
   (void)argv;
-  const char *path = eos_display_default_fb_path();
+  const char *path = eos_disp_default_fb_path();
   int fd = open(path, O_RDWR);
   if (fd < 0) {
     fprintf(stderr, "test_disp_rgb888: cannot open '%s': %s\n", path, strerror(errno));

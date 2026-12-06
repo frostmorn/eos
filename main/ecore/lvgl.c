@@ -395,7 +395,7 @@ static int eos_lvgl_write_full_frame_buf(eos_lvgl_ctx_t *ctx,
   if (!ctx || ctx->fb_fd < 0 || !frame_pixels)
     return -1;
 
-  size_t bytes_per_pixel = eos_display_format_bytes_per_pixel(ctx->format);
+  size_t bytes_per_pixel = eos_disp_format_bytes_per_pixel(ctx->format);
   size_t row_bytes = (size_t)ctx->width * bytes_per_pixel;
   uint32_t strip_h =
       (ctx->partial_lines > 0)
@@ -409,7 +409,7 @@ static int eos_lvgl_write_full_frame_buf(eos_lvgl_ctx_t *ctx,
   bool strip_ok = true;
   for (uint32_t sy = 0; sy < ctx->height; sy += strip_h) {
     uint32_t sh = (sy + strip_h <= ctx->height) ? strip_h : (ctx->height - sy);
-    eos_display_rect_t rect = {
+    eos_disp_rect_t rect = {
         .x = 0,
         .y = sy,
         .w = ctx->width,
@@ -461,7 +461,7 @@ static void eos_lvgl_blit_to_shadow(eos_lvgl_ctx_t *ctx, const lv_area_t *area,
 
   // Respect LVGL's draw buffer stride alignment (LV_DRAW_BUF_STRIDE_ALIGN)
   lv_color_format_t lv_cf = (ctx->format == EOS_DISPLAY_FMT_RGB888) ? LV_COLOR_FORMAT_RGB888 : LV_COLOR_FORMAT_RGB565;
-  size_t bpp = eos_display_format_bytes_per_pixel(ctx->format);
+  size_t bpp = eos_disp_format_bytes_per_pixel(ctx->format);
   uint32_t src_stride_bytes = lv_draw_buf_width_to_stride((uint32_t)w, lv_cf);
   if (src_stride_bytes < (uint32_t)w * bpp) {
     src_stride_bytes = (uint32_t)w * bpp;
@@ -514,7 +514,7 @@ static void eos_lvgl_flush_cb(lv_display_t *display, const lv_area_t *area,
                        (uint32_t)(y1 + h) <= ctx->height);
 
     if (valid_rect) {
-      eos_display_rect_t rect = {
+      eos_disp_rect_t rect = {
           .x = (uint32_t)x1,
           .y = (uint32_t)y1,
           .w = (uint32_t)w,
@@ -522,7 +522,7 @@ static void eos_lvgl_flush_cb(lv_display_t *display, const lv_area_t *area,
       };
 
       if (ioctl(ctx->fb_fd, EOS_DISPLAY_IOCTL_SET_WINDOW, &rect) == 0) {
-        size_t bpp = eos_display_format_bytes_per_pixel(ctx->format);
+        size_t bpp = eos_disp_format_bytes_per_pixel(ctx->format);
         size_t chunk_bytes = (size_t)w * (size_t)h * bpp;
         ssize_t written = write(ctx->fb_fd, px_map, chunk_bytes);
         if (written >= 0 && (written == 0 || (size_t)written == chunk_bytes)) {
@@ -605,7 +605,7 @@ static int lvgl_init_probe_fb(const char *fb_path, uint32_t *out_w, uint32_t *ou
 
 static int lvgl_init_buffers(const eos_lvgl_cfg_t *cfg, uint32_t width,
                              uint32_t height, int fb_fd) {
-  size_t bytes_per_pixel = eos_display_format_bytes_per_pixel(s_lvgl.pub.format);
+  size_t bytes_per_pixel = eos_disp_format_bytes_per_pixel(s_lvgl.pub.format);
   size_t row_bytes = (size_t)width * bytes_per_pixel;
   uint32_t strip_h =
       (cfg && cfg->partial_lines > 0)
@@ -645,7 +645,7 @@ static int lvgl_init_buffers(const eos_lvgl_cfg_t *cfg, uint32_t width,
     }
   }
 
-  eos_display_rect_t probe_rect = {
+  eos_disp_rect_t probe_rect = {
       .x = 0, .y = 0, .w = width, .h = height};
   if (ioctl(fb_fd, EOS_DISPLAY_IOCTL_SET_WINDOW, &probe_rect) != 0) {
     EOS_LOGW("Display driver rejected SET_WINDOW; enabling full-frame fallback");

@@ -234,7 +234,7 @@ int SDL_RenderCopy(SDL_Renderer *renderer, SDL_Texture *texture, const SDL_Rect 
 void SDL_RenderPresent(SDL_Renderer *renderer) {
   sdl2_context_t *ctx = sdl2_get_context();
   if (!renderer || !ctx || ctx->fb_fd < 0 || !renderer->pixels) return;
-  eos_display_rect_t rect = { .x = 0, .y = 0, .w = renderer->window->w, .h = renderer->window->h };
+  eos_disp_rect_t rect = { .x = 0, .y = 0, .w = renderer->window->w, .h = renderer->window->h };
   ioctl(ctx->fb_fd, EOS_DISPLAY_IOCTL_SET_WINDOW, &rect);
   write(ctx->fb_fd, renderer->pixels, renderer->window->w * renderer->window->h * 2);
 }

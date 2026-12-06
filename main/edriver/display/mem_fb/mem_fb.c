@@ -45,7 +45,7 @@ bool driver_display_mem_fb_init(eos_dev_t *dev) {
   state->width = width;
   state->height = height;
   state->format = EOS_DISPLAY_FMT_RGB565;
-  size_t vram_bytes = (size_t)width * height * eos_display_format_bytes_per_pixel(state->format);
+  size_t vram_bytes = (size_t)width * height * eos_disp_format_bytes_per_pixel(state->format);
   state->vram = eos_psram_calloc_prefer(1, vram_bytes);
   if (!state->vram) {
     EOS_LOGE("mem_fb: failed to allocate %zu bytes for VRAM", vram_bytes);
@@ -71,7 +71,7 @@ ssize_t driver_display_mem_fb_write(eos_dev_t *dev, int fd, const void *buf, siz
   eos_rect_t draw_rect;
   eos_clip_rect_consume(&state->clip, (uint32_t)state->width, (uint32_t)state->height, &draw_rect);
 
-  size_t bytes_per_pixel = eos_display_format_bytes_per_pixel(state->format);
+  size_t bytes_per_pixel = eos_disp_format_bytes_per_pixel(state->format);
   if ((len % bytes_per_pixel) != 0) {
     errno = EINVAL;
     return -1;
@@ -125,11 +125,11 @@ int driver_display_mem_fb_ioctl(eos_dev_t *dev, int fd, int cmd, va_list args) {
     return 0;
   }
   case EOS_DISPLAY_IOCTL_SET_WINDOW:
-    return eos_clip_rect_set(&state->clip, va_arg(args, const eos_display_rect_t *),
+    return eos_clip_rect_set(&state->clip, va_arg(args, const eos_disp_rect_t *),
                              (uint32_t)state->width, (uint32_t)state->height);
   case EOS_DISPLAY_IOCTL_GET_WINDOW:
     return eos_clip_rect_get(&state->clip, (uint32_t)state->width, (uint32_t)state->height,
-                             va_arg(args, eos_display_rect_t *));
+                             va_arg(args, eos_disp_rect_t *));
   case EOS_DISPLAY_IOCTL_FLUSH:
     return 0;
 
@@ -154,7 +154,7 @@ int driver_display_mem_fb_ioctl(eos_dev_t *dev, int fd, int cmd, va_list args) {
       errno = ENOTSUP;
       return -1;
     }
-    size_t new_bpp = eos_display_format_bytes_per_pixel(fmt);
+    size_t new_bpp = eos_disp_format_bytes_per_pixel(fmt);
     size_t new_bytes = (size_t)state->width * state->height * new_bpp;
     void *new_vram = eos_psram_calloc_prefer(1, new_bytes);
     if (!new_vram) {

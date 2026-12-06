@@ -34,12 +34,12 @@ static int open_iface(const char *name) {
   return fd;
 }
 
-static int discover_net_ifaces(char ifaces[NETCTL_MAX_IFACES][EOS_XSMALL_STR_LEN]) {
+static int discover_net_ifaces(char ifaces[EOS_NETIF_MAX_IFACES][EOS_XSMALL_STR_LEN]) {
   int count = 0;
   FILE *f = fopen("/proc/devices", "r");
   if (f) {
     char line[EOS_BUFFER_128_LEN];
-    while (fgets(line, sizeof(line), f) && count < NETCTL_MAX_IFACES) {
+    while (fgets(line, sizeof(line), f) && count < EOS_NETIF_MAX_IFACES) {
       int id;
       char name[EOS_SMALL_STR_LEN], driver[EOS_SMALL_STR_LEN], parent[EOS_SMALL_STR_LEN];
       if (sscanf(line, "%d %31s %31s %31s", &id, name, driver, parent) >= 3) {
@@ -54,7 +54,7 @@ static int discover_net_ifaces(char ifaces[NETCTL_MAX_IFACES][EOS_XSMALL_STR_LEN
   }
 
   if (count == 0) {
-    for (int i = 0; s_default_ifaces[i] != NULL && count < NETCTL_MAX_IFACES; i++) {
+    for (int i = 0; s_default_ifaces[i] != NULL && count < EOS_NETIF_MAX_IFACES; i++) {
       char path[EOS_SMALL_STR_LEN];
       snprintf(path, sizeof(path), "/dev/%s", s_default_ifaces[i]);
       if (access(path, F_OK) == 0) {
@@ -182,7 +182,7 @@ static int cmd_link_show(int argc, char **argv) {
     return 0;
   }
 
-  char ifaces[NETCTL_MAX_IFACES][EOS_XSMALL_STR_LEN];
+  char ifaces[EOS_NETIF_MAX_IFACES][EOS_XSMALL_STR_LEN];
   int count = discover_net_ifaces(ifaces);
   for (int i = 0; i < count; i++) {
     print_link_one(i + 1, ifaces[i]);
@@ -285,7 +285,7 @@ static int cmd_addr_show(int argc, char **argv) {
     return 0;
   }
 
-  char ifaces[NETCTL_MAX_IFACES][EOS_XSMALL_STR_LEN];
+  char ifaces[EOS_NETIF_MAX_IFACES][EOS_XSMALL_STR_LEN];
   int count = discover_net_ifaces(ifaces);
   for (int i = 0; i < count; i++) {
     print_addr_one(i + 1, ifaces[i]);

@@ -106,7 +106,7 @@ bool driver_display_qemu_rgb_init(eos_dev_t *dev) {
   esp_lcd_rgb_qemu_config_t panel_cfg = {
       .width = (uint16_t)width,
       .height = (uint16_t)height,
-      .bpp = (bpp == 32) ? RGB_QEMU_BPP_32 : RGB_QEMU_BPP_16,
+      .bpp = (bpp == 32) ? EOS_RGB_QEMU_BPP_32 : EOS_RGB_QEMU_BPP_16,
   };
 
   esp_err_t err = esp_lcd_new_rgb_qemu(&panel_cfg, &state->panel);
@@ -188,7 +188,7 @@ ssize_t driver_display_qemu_rgb_write(eos_dev_t *dev, int fd, const void *buf, s
   }
 
   qemu_rgb_state_t *state = dev->state;
-  uint8_t bytes_per_pixel = (state->bpp == RGB_QEMU_BPP_32) ? 4 : 2;
+  uint8_t bytes_per_pixel = (state->bpp == EOS_RGB_QEMU_BPP_32) ? 4 : 2;
   if ((len % bytes_per_pixel) != 0) {
     errno = EINVAL;
     return -1;
@@ -263,12 +263,12 @@ int driver_display_qemu_rgb_ioctl(eos_dev_t *dev, int fd, int cmd, va_list args)
     break;
   }
   case EOS_DISPLAY_IOCTL_SET_WINDOW:
-    ret = eos_clip_rect_set(&state->clip, va_arg(args, const eos_display_rect_t *),
+    ret = eos_clip_rect_set(&state->clip, va_arg(args, const eos_disp_rect_t *),
                             (uint32_t)state->width, (uint32_t)state->height);
     break;
   case EOS_DISPLAY_IOCTL_GET_WINDOW:
     ret = eos_clip_rect_get(&state->clip, (uint32_t)state->width, (uint32_t)state->height,
-                            va_arg(args, eos_display_rect_t *));
+                            va_arg(args, eos_disp_rect_t *));
     break;
   case EOS_DISPLAY_IOCTL_LOCK:
     if (state->disp_lock) {
@@ -288,7 +288,7 @@ int driver_display_qemu_rgb_ioctl(eos_dev_t *dev, int fd, int cmd, va_list args)
       errno = EINVAL;
       return -1;
     }
-    *fmts = (state->bpp == RGB_QEMU_BPP_32) ? EOS_DISPLAY_FMT_MASK_RGB888 : EOS_DISPLAY_FMT_MASK_RGB565;
+    *fmts = (state->bpp == EOS_RGB_QEMU_BPP_32) ? EOS_DISPLAY_FMT_MASK_RGB888 : EOS_DISPLAY_FMT_MASK_RGB565;
     break;
   }
 
@@ -298,13 +298,13 @@ int driver_display_qemu_rgb_ioctl(eos_dev_t *dev, int fd, int cmd, va_list args)
       errno = EINVAL;
       return -1;
     }
-    *fmt = (state->bpp == RGB_QEMU_BPP_32) ? EOS_DISPLAY_FMT_RGB888 : EOS_DISPLAY_FMT_RGB565;
+    *fmt = (state->bpp == EOS_RGB_QEMU_BPP_32) ? EOS_DISPLAY_FMT_RGB888 : EOS_DISPLAY_FMT_RGB565;
     break;
   }
 
   case EOS_DISPLAY_IOCTL_SET_FORMAT: {
     uint32_t fmt = va_arg(args, uint32_t);
-    uint32_t cur = (state->bpp == RGB_QEMU_BPP_32) ? EOS_DISPLAY_FMT_RGB888 : EOS_DISPLAY_FMT_RGB565;
+    uint32_t cur = (state->bpp == EOS_RGB_QEMU_BPP_32) ? EOS_DISPLAY_FMT_RGB888 : EOS_DISPLAY_FMT_RGB565;
     if (fmt == cur) {
       break;
     }

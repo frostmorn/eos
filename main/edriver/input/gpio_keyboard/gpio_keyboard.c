@@ -29,7 +29,7 @@ typedef struct {
   SemaphoreHandle_t sem_event;
   atomic_bool shutting_down;
   atomic_int readers;
-  eos_input_event_t queue[GPIO_KEYBOARD_QUEUE_SIZE];
+  eos_input_event_t queue[EOS_GPIO_KEYBOARD_QUEUE_SIZE];
   uint8_t q_head;
   uint8_t q_tail;
 } gpio_keyboard_state_t;
@@ -54,9 +54,9 @@ static uint16_t map_key_name(const char *name) {
 static void gpio_keyboard_enqueue_event(gpio_keyboard_state_t *state, const eos_input_event_t *ev) {
   if (!state || !ev) return;
   if (state->queue_lock) xSemaphoreTake(state->queue_lock, portMAX_DELAY);
-  uint8_t next = (uint8_t)((state->q_head + 1U) % GPIO_KEYBOARD_QUEUE_SIZE);
+  uint8_t next = (uint8_t)((state->q_head + 1U) % EOS_GPIO_KEYBOARD_QUEUE_SIZE);
   if (next == state->q_tail) {
-    state->q_tail = (uint8_t)((state->q_tail + 1U) % GPIO_KEYBOARD_QUEUE_SIZE);
+    state->q_tail = (uint8_t)((state->q_tail + 1U) % EOS_GPIO_KEYBOARD_QUEUE_SIZE);
   }
   state->queue[state->q_head] = *ev;
   state->q_head = next;
@@ -72,7 +72,7 @@ static bool gpio_keyboard_dequeue_event(gpio_keyboard_state_t *state, eos_input_
   if (state->queue_lock) xSemaphoreTake(state->queue_lock, portMAX_DELAY);
   if (state->q_head != state->q_tail) {
     *ev = state->queue[state->q_tail];
-    state->q_tail = (uint8_t)((state->q_tail + 1U) % GPIO_KEYBOARD_QUEUE_SIZE);
+    state->q_tail = (uint8_t)((state->q_tail + 1U) % EOS_GPIO_KEYBOARD_QUEUE_SIZE);
     got = true;
   }
   if (state->queue_lock) xSemaphoreGive(state->queue_lock);
@@ -84,7 +84,7 @@ bool driver_input_gpio_keyboard_init(eos_dev_t *dev) {
   if (!state) return false;
   memset(state, 0, sizeof(gpio_keyboard_state_t));
   state->queue_lock = xSemaphoreCreateMutex();
-  state->sem_event = xSemaphoreCreateCounting(GPIO_KEYBOARD_QUEUE_SIZE, 0);
+  state->sem_event = xSemaphoreCreateCounting(EOS_GPIO_KEYBOARD_QUEUE_SIZE, 0);
   atomic_init(&state->shutting_down, false);
   atomic_init(&state->readers, 0);
 
@@ -185,7 +185,7 @@ ssize_t driver_input_gpio_keyboard_read(eos_dev_t *dev, int fd, void *dst, size_
       int level = gpio_get_level(state->keys[i].gpio_num);
       bool pressed = (level == 0); // Active low
       if (pressed && !state->keys[i].last_pressed) {
-        if ((now - state->keys[i].last_change_us) >= GPIO_KEYBOARD_DEBOUNCE_US) {
+        if ((now - state->keys[i].last_change_us) >= EOS_GPIO_KEYBOARD_DEBOUNCE_US) {
           state->keys[i].last_pressed = true;
           state->keys[i].last_change_us = now;
           eos_input_event_t *ev = dst;
@@ -195,7 +195,7 @@ ssize_t driver_input_gpio_keyboard_read(eos_dev_t *dev, int fd, void *dst, size_
           return sizeof(eos_input_event_t);
         }
       } else if (!pressed && state->keys[i].last_pressed) {
-        if ((now - state->keys[i].last_change_us) >= GPIO_KEYBOARD_DEBOUNCE_US) {
+        if ((now - state->keys[i].last_change_us) >= EOS_GPIO_KEYBOARD_DEBOUNCE_US) {
           state->keys[i].last_pressed = false;
           state->keys[i].last_change_us = now;
         }
@@ -292,7 +292,7 @@ int driver_input_gpio_keyboard_ioctl(eos_dev_t *dev, int fd, int cmd, va_list ar
         int level = gpio_get_level(state->keys[i].gpio_num);
         bool pressed = (level == 0); // Active low
         if (pressed && !state->keys[i].last_pressed) {
-          if ((now - state->keys[i].last_change_us) >= GPIO_KEYBOARD_DEBOUNCE_US) {
+          if ((now - state->keys[i].last_change_us) >= EOS_GPIO_KEYBOARD_DEBOUNCE_US) {
             state->keys[i].last_pressed = true;
             state->keys[i].last_change_us = now;
             ev->type = EOS_INPUT_EVENT_KEYBOARD;
@@ -300,7 +300,7 @@ int driver_input_gpio_keyboard_ioctl(eos_dev_t *dev, int fd, int cmd, va_list ar
             return 1;
           }
         } else if (!pressed && state->keys[i].last_pressed) {
-          if ((now - state->keys[i].last_change_us) >= GPIO_KEYBOARD_DEBOUNCE_US) {
+          if ((now - state->keys[i].last_change_us) >= EOS_GPIO_KEYBOARD_DEBOUNCE_US) {
             state->keys[i].last_pressed = false;
             state->keys[i].last_change_us = now;
           }

@@ -61,7 +61,7 @@ int toolbar_main(int argc, char **argv) {
   int timeout_ms = -1;
   bar_parse_args(argc, argv, &auto_mode, &timeout_ms);
 
-  const char *fb_path = eos_display_role_fb_path("toolbar");
+  const char *fb_path = eos_disp_role_fb_path("toolbar");
 
   int fd = open(fb_path, O_RDWR);
   if (fd < 0) {
@@ -125,7 +125,7 @@ int toolbar_main(int argc, char **argv) {
                            cur_content.line1, 0xFFE0, x1, base);
       }
 
-      eos_display_rect_t rect = {.x = 0, .y = 0, .w = width, .h = height};
+      eos_disp_rect_t rect = {.x = 0, .y = 0, .w = width, .h = height};
       if (ioctl(fd, EOS_DISPLAY_IOCTL_SET_WINDOW, &rect) != 0) {
         fprintf(stderr, "toolbar: SET_WINDOW failed: %s\n", strerror(errno));
         break;

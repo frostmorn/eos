@@ -85,7 +85,7 @@ static int run_format_self_test(int fd, const char *path) {
 }
 
 int test_disp_format_main(int argc, char **argv) {
-  const char *path = eos_display_default_fb_path();
+  const char *path = eos_disp_default_fb_path();
   if (argc > 1 && argv[1][0] != '-') {
     path = argv[1];
   }

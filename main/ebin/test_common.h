@@ -45,7 +45,7 @@ static inline eos_disp_test_args_t eos_disp_parse_args(int argc, char **argv) {
 static inline int eos_disp_open_and_configure(const eos_disp_test_args_t *args, uint32_t *out_fmt, uint32_t *out_orig_fmt) {
   const char *path = args->fb_path;
   if (!path || !path[0]) {
-    path = eos_display_default_fb_path();
+    path = eos_disp_default_fb_path();
   }
   int fd = open(path, O_RDWR);
   if (fd < 0) {
@@ -80,11 +80,11 @@ static inline void eos_disp_close_and_restore(int fd, uint32_t orig_fmt, uint32_
   }
 }
 
-#define DISP_GRADIENT_TIME 3
+#define TEST_DISP_GRADIENT_TIME 3
 #define TEST_DATA_PATH     "/tmp/h_test.dat"
 #define TEST_LIST_PATH     "/tmp/h_test.lst"
-#define CHURN_THREADS      4
-#define CHURN_ITERS        25
+#define TEST_CHURN_THREADS      4
+#define TEST_CHURN_ITERS        25
 #define TEST_PROC_STRESS_CYCLES 1000
 #define TEST_BIN_DEFAULT_STACK_SIZE 16384
 #define TEST_HASH_PATTERN_LEN 1000

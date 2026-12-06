@@ -254,7 +254,7 @@ static int reconfigure_pins_locked(eos_dev_t *dev, int new_sda, int new_scl) {
 static esp_err_t get_or_create_device(eos_dev_t *dev, i2c_bus_state_t *st,
                                       uint16_t addr, uint32_t speed_hz,
                                       i2c_master_dev_handle_t *out_dev) {
-  if (addr > I2C_ADDR_MAX) {
+  if (addr > EOS_I2C_ADDR_MAX) {
     return ESP_ERR_INVALID_ARG;
   }
   if (!st->i2c_bus) {
@@ -377,7 +377,7 @@ bool driver_bus_i2c_attach_req(eos_dev_t *dev, eos_dev_t *child) {
 
   if (child && child->cfg) {
     int child_addr = eos_cfg_get_i(child->cfg, "addr", -1);
-    if (child_addr >= 0 && child_addr <= I2C_ADDR_MAX) {
+    if (child_addr >= 0 && child_addr <= EOS_I2C_ADDR_MAX) {
       int child_speed = eos_cfg_get_i(child->cfg, "clk_speed", st->clk_speed);
       i2c_master_dev_handle_t h = NULL;
       get_or_create_device(dev, st, (uint16_t)child_addr, (uint32_t)child_speed, &h);
@@ -399,7 +399,7 @@ bool driver_bus_i2c_detach_req(eos_dev_t *dev, eos_dev_t *child) {
 
   if (child && child->cfg) {
     int child_addr = eos_cfg_get_i(child->cfg, "addr", -1);
-    if (child_addr >= 0 && child_addr <= I2C_ADDR_MAX && st->dev_handles[child_addr]) {
+    if (child_addr >= 0 && child_addr <= EOS_I2C_ADDR_MAX && st->dev_handles[child_addr]) {
       i2c_master_bus_rm_device(st->dev_handles[child_addr]);
       st->dev_handles[child_addr] = NULL;
     }
@@ -444,7 +444,7 @@ int driver_bus_i2c_open(eos_dev_t *dev, const char *path, int flags, int mode) {
   } else {
     char *endptr = NULL;
     unsigned long val = strtoul(lastToken, &endptr, 0);
-    if (endptr != lastToken && val <= I2C_ADDR_MAX) {
+    if (endptr != lastToken && val <= EOS_I2C_ADDR_MAX) {
       parsed_addr = (uint16_t)val;
     } else {
       errno = ENOENT;
@@ -531,7 +531,7 @@ ssize_t driver_bus_i2c_read(eos_dev_t *dev, int fd, void *dst, size_t size) {
     addr = kv_A(st->fds, fd).target_addr;
     timeout = kv_A(st->fds, fd).timeout_ms;
   }
-  if (addr == 0 || addr > I2C_ADDR_MAX) {
+  if (addr == 0 || addr > EOS_I2C_ADDR_MAX) {
     errno = EDESTADDRREQ;
     return -1;
   }
@@ -573,7 +573,7 @@ ssize_t driver_bus_i2c_write(eos_dev_t *dev, int fd, const void *data,
     addr = kv_A(st->fds, fd).target_addr;
     timeout = kv_A(st->fds, fd).timeout_ms;
   }
-  if (addr == 0 || addr > I2C_ADDR_MAX) {
+  if (addr == 0 || addr > EOS_I2C_ADDR_MAX) {
     errno = EDESTADDRREQ;
     return -1;
   }
@@ -682,7 +682,7 @@ static int i2c_ioctl_scan_probe(eos_dev_t *dev, i2c_bus_state_t *st, int fd, int
   }
   case EOS_I2C_IOCTL_SET_SLAVE_ADDR: {
     uint16_t addr = (uint16_t)va_arg(args, int);
-    if (addr > I2C_ADDR_MAX) {
+    if (addr > EOS_I2C_ADDR_MAX) {
       errno = EINVAL;
       return -1;
     }
@@ -697,7 +697,7 @@ static int i2c_ioctl_scan_probe(eos_dev_t *dev, i2c_bus_state_t *st, int fd, int
     uint16_t addr = (uint16_t)va_arg(args, int);
     int timeout_ms = va_arg(args, int);
     if (timeout_ms <= 0) timeout_ms = EOS_POLL_INTERVAL_MS;
-    if (addr > I2C_ADDR_MAX) {
+    if (addr > EOS_I2C_ADDR_MAX) {
       errno = EINVAL;
       return -1;
     }
@@ -740,7 +740,7 @@ static uint16_t i2c_resolve_target_addr(i2c_bus_state_t *st, int fd, uint16_t ad
 
 static int i2c_ioctl_msg_transfer(eos_dev_t *dev, i2c_bus_state_t *st, va_list args) {
   eos_i2c_msg_t *msg = va_arg(args, eos_i2c_msg_t *);
-  if (!msg || msg->addr > I2C_ADDR_MAX) {
+  if (!msg || msg->addr > EOS_I2C_ADDR_MAX) {
     errno = EINVAL;
     return -1;
   }
@@ -783,7 +783,7 @@ static int i2c_ioctl_simple_rw(eos_dev_t *dev, i2c_bus_state_t *st, int fd, int 
     const void *buf = va_arg(args, const void *);
     size_t len = va_arg(args, size_t);
     int timeout = va_arg(args, int);
-    if (!buf || len == 0 || addr > I2C_ADDR_MAX) {
+    if (!buf || len == 0 || addr > EOS_I2C_ADDR_MAX) {
       errno = EINVAL;
       return -1;
     }
@@ -808,7 +808,7 @@ static int i2c_ioctl_simple_rw(eos_dev_t *dev, i2c_bus_state_t *st, int fd, int 
     void *buf = va_arg(args, void *);
     size_t len = va_arg(args, size_t);
     int timeout = va_arg(args, int);
-    if (!buf || len == 0 || addr > I2C_ADDR_MAX) {
+    if (!buf || len == 0 || addr > EOS_I2C_ADDR_MAX) {
       errno = EINVAL;
       return -1;
     }
@@ -839,7 +839,7 @@ static int i2c_ioctl_write_read(eos_dev_t *dev, i2c_bus_state_t *st, int fd, va_
   void *rx = va_arg(args, void *);
   size_t rx_len = va_arg(args, size_t);
   int timeout = va_arg(args, int);
-  if (!tx || tx_len == 0 || !rx || rx_len == 0 || addr > I2C_ADDR_MAX) {
+  if (!tx || tx_len == 0 || !rx || rx_len == 0 || addr > EOS_I2C_ADDR_MAX) {
     errno = EINVAL;
     return -1;
   }

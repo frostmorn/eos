@@ -113,7 +113,7 @@ void eos_b64dec_init(eos_b64dec_t *d, bool ignore_garbage, eos_b64_emit_fn emit,
 
 int eos_b64dec_update(eos_b64dec_t *d, const void *data, size_t len) {
   const uint8_t *p = (const uint8_t *)data;
-  uint8_t out[B64_OUT_CHUNK];
+  uint8_t out[EOS_B64_OUT_CHUNK];
   size_t o = 0;
 
   for (size_t i = 0; i < len; i++) {
@@ -152,7 +152,7 @@ int eos_b64dec_update(eos_b64dec_t *d, const void *data, size_t len) {
       return EOS_B64_INVALID;
     }
 
-    if (o > B64_OUT_CHUNK - 3) {
+    if (o > EOS_B64_OUT_CHUNK - 3) {
       if (d->emit(d->arg, out, o)) return EOS_B64_IO;
       o = 0;
     }

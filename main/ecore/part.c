@@ -33,7 +33,7 @@ typedef struct __attribute__((packed)) {
 } part_mbr_entry_t;
 
 typedef struct __attribute__((packed)) {
-  uint8_t bootstrap[MBR_BOOTSTRAP_SIZE];
+  uint8_t bootstrap[EOS_MBR_BOOTSTRAP_SIZE];
   part_mbr_entry_t entries[4];
   uint16_t signature;
 } part_mbr_t;
@@ -50,7 +50,7 @@ typedef struct __attribute__((packed)) {
   uint64_t alt_lba;
   uint64_t first_usable_lba;
   uint64_t last_usable_lba;
-  uint8_t disk_guid[GPT_GUID_SIZE];
+  uint8_t disk_guid[EOS_GPT_GUID_SIZE];
   uint64_t part_entry_lba;
   uint32_t num_part_entries;
   uint32_t part_entry_size;
@@ -58,16 +58,16 @@ typedef struct __attribute__((packed)) {
 } part_gpt_header_t;
 
 typedef struct __attribute__((packed)) {
-  uint8_t type_guid[GPT_GUID_SIZE];
-  uint8_t unique_guid[GPT_GUID_SIZE];
+  uint8_t type_guid[EOS_GPT_GUID_SIZE];
+  uint8_t unique_guid[EOS_GPT_GUID_SIZE];
   uint64_t first_lba;
   uint64_t last_lba;
   uint64_t attributes;
-  uint16_t name[GPT_NAME_CHARS]; // UTF-16LE
+  uint16_t name[EOS_GPT_NAME_CHARS]; // UTF-16LE
 } part_gpt_entry_t;
 
 // GPT type GUIDs that indicate used partitions (non-empty)
-static const uint8_t GPT_UNUSED_GUID[GPT_GUID_SIZE] = {0};
+static const uint8_t GPT_UNUSED_GUID[EOS_GPT_GUID_SIZE] = {0};
 
 typedef struct {
   eos_part_type_t type;
@@ -146,8 +146,8 @@ const char *eos_part_type_str(eos_part_type_t type) {
 
 static int part_read_sector(eos_dev_t *dev, uint32_t lba, void *buf,
                        uint32_t count) {
-  off_t offset = (off_t)lba * SECTOR_SIZE;
-  size_t bytes = (size_t)count * SECTOR_SIZE;
+  off_t offset = (off_t)lba * EOS_PART_SECTOR_SIZE;
+  size_t bytes = (size_t)count * EOS_PART_SECTOR_SIZE;
   EOS_LOGI("part: READ lba=%lu count=%lu offset=%lld bytes=%lu",
            (unsigned long)lba, (unsigned long)count, (long long)offset,
            (unsigned long)bytes);
@@ -168,8 +168,8 @@ static int part_read_sector(eos_dev_t *dev, uint32_t lba, void *buf,
 
 static int part_write_sector(eos_dev_t *dev, uint32_t lba, const void *buf,
                         uint32_t count) {
-  off_t offset = (off_t)lba * SECTOR_SIZE;
-  size_t bytes = (size_t)count * SECTOR_SIZE;
+  off_t offset = (off_t)lba * EOS_PART_SECTOR_SIZE;
+  size_t bytes = (size_t)count * EOS_PART_SECTOR_SIZE;
   EOS_LOGI("part: WRITE lba=%lu count=%lu offset=%lld bytes=%lu",
            (unsigned long)lba, (unsigned long)count, (long long)offset,
            (unsigned long)bytes);
@@ -213,9 +213,9 @@ static int part_parse_mbr(eos_part_table_t *dp) {
   return 0;
 }
 
-static eos_part_type_t gpt_guid_to_part_type(const uint8_t guid[GPT_GUID_SIZE]) {
+static eos_part_type_t gpt_guid_to_part_type(const uint8_t guid[EOS_GPT_GUID_SIZE]) {
   // Unused entry
-  if (memcmp(guid, (const uint8_t[GPT_GUID_SIZE]){0}, GPT_GUID_SIZE) == 0)
+  if (memcmp(guid, (const uint8_t[EOS_GPT_GUID_SIZE]){0}, EOS_GPT_GUID_SIZE) == 0)
     return EOS_PART_EMPTY;
 
   // EFI System
@@ -305,13 +305,13 @@ static eos_part_type_t gpt_guid_to_part_type(const uint8_t guid[GPT_GUID_SIZE]) 
 // ── Internal: GPT parsing ─────────────────────────────────────
 
 static int part_parse_gpt(eos_part_table_t *dp) {
-  uint8_t sector[SECTOR_SIZE];
-  int err = part_read_sector(dp->dev, GPT_HEADER_LBA, sector, 1);
+  uint8_t sector[EOS_PART_SECTOR_SIZE];
+  int err = part_read_sector(dp->dev, EOS_GPT_HEADER_LBA, sector, 1);
   if (err != 0)
     return err;
 
   part_gpt_header_t *hdr = (part_gpt_header_t *)sector;
-  if (hdr->signature != GPT_SIGNATURE) {
+  if (hdr->signature != EOS_GPT_SIGNATURE) {
     errno = ENODEV;
     return -1;
   }
@@ -322,11 +322,11 @@ static int part_parse_gpt(eos_part_table_t *dp) {
                      : EOS_MAX_PARTITIONS;
 
   for (uint32_t i = 0; i < max; i++) {
-    uint32_t entries_per_sector = SECTOR_SIZE / hdr->part_entry_size;
+    uint32_t entries_per_sector = EOS_PART_SECTOR_SIZE / hdr->part_entry_size;
     uint32_t lba = (uint32_t)hdr->part_entry_lba + i / entries_per_sector;
     uint32_t offset = (i % entries_per_sector) * hdr->part_entry_size;
 
-    uint8_t entry_sector[SECTOR_SIZE];
+    uint8_t entry_sector[EOS_PART_SECTOR_SIZE];
     err = part_read_sector(dp->dev, lba, entry_sector, 1);
     if (err != 0)
       return err;
@@ -349,18 +349,18 @@ static int part_parse_gpt(eos_part_table_t *dp) {
 // ── Internal: detection ───────────────────────────────────────
 
 static eos_part_scheme_t part_detect_scheme(eos_dev_t *dev) {
-  uint8_t sector[SECTOR_SIZE];
+  uint8_t sector[EOS_PART_SECTOR_SIZE];
   if (part_read_sector(dev, 0, sector, 1) != 0)
     return EOS_PART_SCHEME_UNKNOWN;
 
   // Endianess?
-  uint16_t sig = *(uint16_t *)(sector + MBR_SIG_OFFSET);
-  if (sig != MBR_SIGNATURE)
+  uint16_t sig = *(uint16_t *)(sector + EOS_MBR_SIG_OFFSET);
+  if (sig != EOS_MBR_SIGNATURE)
     return EOS_PART_SCHEME_RAW;
 
   // GPT protective MBR — first partition type is 0xEE
   part_mbr_t *mbr = (part_mbr_t *)sector;
-  if (mbr->entries[0].part_type == GPT_PROTECTIVE)
+  if (mbr->entries[0].part_type == EOS_GPT_PROTECTIVE)
     return EOS_PART_SCHEME_GPT;
 
   return EOS_PART_SCHEME_MBR;
@@ -523,11 +523,11 @@ int eos_part_commit(eos_part_table_t *dp) {
   }
 
   // build MBR sector
-  uint8_t sector[SECTOR_SIZE];
+  uint8_t sector[EOS_PART_SECTOR_SIZE];
   memset(sector, 0, sizeof(sector));
 
   part_mbr_t *mbr = (part_mbr_t *)sector;
-  *(uint16_t *)(sector + MBR_SIG_OFFSET) = MBR_SIGNATURE;
+  *(uint16_t *)(sector + EOS_MBR_SIG_OFFSET) = EOS_MBR_SIGNATURE;
 
   for (uint32_t i = 0; i < dp->count && i < 4; i++) {
     mbr->entries[i].status = dp->parts[i].bootable ? EOS_HEX_BYTE_MSB : 0x00;

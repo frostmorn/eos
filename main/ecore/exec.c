@@ -225,7 +225,7 @@ int execve(const char *path, char *const argv[], char *const envp[]) {
   apply_envp(child_pid, envp);
   eos_proc_resolve_display_env(child_pid, bin ? bin->flags : EOS_BIN_FLAG_NONE);
   if (bin && bin->display_format != 0) {
-    int rc_fmt = eos_display_apply_format_pid(child_pid, bin->display_format);
+    int rc_fmt = eos_disp_apply_format_pid(child_pid, bin->display_format);
     if (rc_fmt != 0) {
       eos_proc_exit(child_pid, -1);
       int dummy = 0;

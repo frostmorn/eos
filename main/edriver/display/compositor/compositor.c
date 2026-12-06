@@ -15,7 +15,7 @@ typedef struct {
   uint32_t y;
   uint32_t w;
   uint32_t h;
-  eos_display_rect_t window;
+  eos_disp_rect_t window;
   bool window_set;
 } comp_state_t;
 
@@ -104,7 +104,7 @@ int driver_display_compositor_ioctl(eos_dev_t *dev, int fd, int cmd, va_list arg
   }
 
   case EOS_DISPLAY_IOCTL_SET_WINDOW: {
-    const eos_display_rect_t *r = va_arg(args, const eos_display_rect_t *);
+    const eos_disp_rect_t *r = va_arg(args, const eos_disp_rect_t *);
     if (!r) { errno = EINVAL; return -1; }
     int32_t rx = (int32_t)r->x;
     int32_t ry = (int32_t)r->y;
@@ -127,7 +127,7 @@ int driver_display_compositor_ioctl(eos_dev_t *dev, int fd, int cmd, va_list arg
   }
 
   case EOS_DISPLAY_IOCTL_GET_WINDOW: {
-    eos_display_rect_t *r = va_arg(args, eos_display_rect_t *);
+    eos_disp_rect_t *r = va_arg(args, eos_disp_rect_t *);
     if (!r) { errno = EINVAL; return -1; }
     *r = st->window;
     return 0;
@@ -190,7 +190,7 @@ ssize_t driver_display_compositor_write(eos_dev_t *dev, int fd, const void *data
   uint32_t ww = st->window_set ? st->window.w : st->w;
   uint32_t wh = st->window_set ? st->window.h : st->h;
 
-  eos_display_rect_t parent_rect = {
+  eos_disp_rect_t parent_rect = {
     .x = st->x + wx,
     .y = st->y + wy,
     .w = ww,

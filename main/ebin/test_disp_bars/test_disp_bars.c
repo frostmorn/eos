@@ -63,7 +63,7 @@ static void draw_bars(int fd, uint32_t fmt) {
   if (ioctl(fd, EOS_DISPLAY_IOCTL_GET_HEIGHT, &h) != 0 || h <= 0)
     return;
 
-  size_t bpp = eos_display_format_bytes_per_pixel(fmt);
+  size_t bpp = eos_disp_format_bytes_per_pixel(fmt);
   size_t frame_bytes = (size_t)w * (size_t)h * bpp;
   uint8_t *buf = (uint8_t *)eos_psram_malloc_prefer(frame_bytes);
   if (!buf) {

@@ -35,7 +35,7 @@ static int test_disp_gradient_main(int argc, char **argv) {
 
   printf("Display resolution: %dx%d (format=%lu)\n", width, height, (unsigned long)active_fmt);
 
-  size_t bpp = eos_display_format_bytes_per_pixel(active_fmt);
+  size_t bpp = eos_disp_format_bytes_per_pixel(active_fmt);
   size_t buf_size = (size_t)width * height * bpp;
   uint8_t *frame_buffer = (uint8_t *)malloc(buf_size);
   if (!frame_buffer) {
@@ -94,7 +94,7 @@ static int test_disp_gradient_main(int argc, char **argv) {
       fps_frame_count = 0;
       last_fps_time = now;
     }
-    if (count_tests == DISP_GRADIENT_TIME)
+    if (count_tests == TEST_DISP_GRADIENT_TIME)
       break;
   }
 

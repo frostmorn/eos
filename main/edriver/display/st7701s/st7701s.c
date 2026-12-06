@@ -421,7 +421,7 @@ ssize_t driver_display_st7701s_write(eos_dev_t *dev, int fd, const void *buf, si
   eos_rect_t r;
   eos_clip_rect_consume(&state->clip, (uint32_t)state->width, (uint32_t)state->height, &r);
 
-  size_t bytes_per_pixel = eos_display_format_bytes_per_pixel(state->format);
+  size_t bytes_per_pixel = eos_disp_format_bytes_per_pixel(state->format);
   if ((len % bytes_per_pixel) != 0) {
     if (state->disp_lock) xSemaphoreGiveRecursive(state->disp_lock);
     errno = EINVAL;
@@ -453,7 +453,7 @@ int driver_display_st7701s_ioctl(eos_dev_t *dev, int fd, int cmd, va_list args) 
 
   switch (cmd) {
   case EOS_DISPLAY_IOCTL_SET_WINDOW:
-    return eos_clip_rect_set(&st->clip, va_arg(args, const eos_display_rect_t *),
+    return eos_clip_rect_set(&st->clip, va_arg(args, const eos_disp_rect_t *),
                             (uint32_t)st->width, (uint32_t)st->height);
 
   case EOS_DISPLAY_IOCTL_GET_WIDTH: {
@@ -468,7 +468,7 @@ int driver_display_st7701s_ioctl(eos_dev_t *dev, int fd, int cmd, va_list args) 
 
   case EOS_DISPLAY_IOCTL_GET_WINDOW:
     return eos_clip_rect_get(&st->clip, (uint32_t)st->width, (uint32_t)st->height,
-                            va_arg(args, eos_display_rect_t *));
+                            va_arg(args, eos_disp_rect_t *));
 
   case EOS_DISPLAY_IOCTL_GET_HEIGHT: {
     uint32_t *h = va_arg(args, uint32_t *);

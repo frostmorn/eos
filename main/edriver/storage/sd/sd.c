@@ -265,12 +265,12 @@ off_t driver_storage_sd_lseek(eos_dev_t *dev, int fd, off_t offset, int whence) 
 
   if (!state) {
     errno = EINVAL;
-    return BAD_OFFSET;
+    return EOS_STORAGE_BAD_OFFSET;
   }
 
   if (state->io_mutex) xSemaphoreTake(state->io_mutex, portMAX_DELAY);
   off_t max_offset = (off_t)state->card.csd.capacity;
-  off_t res = BAD_OFFSET;
+  off_t res = EOS_STORAGE_BAD_OFFSET;
 
   switch (whence) {
   case SEEK_SET: {

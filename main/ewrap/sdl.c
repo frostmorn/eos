@@ -190,7 +190,7 @@ int SDL_UpdateRect(SDL_Surface *screen, Sint32 x, Sint32 y, Uint32 w, Uint32 h) 
   if (w == 0) w = screen->w;
   if (h == 0) h = screen->h;
 
-  eos_display_rect_t rect = { .x = x, .y = y, .w = w, .h = h };
+  eos_disp_rect_t rect = { .x = x, .y = y, .w = w, .h = h };
   ioctl(ctx->fb_fd, EOS_DISPLAY_IOCTL_SET_WINDOW, &rect);
 
   size_t size = screen->w * screen->h * 2;

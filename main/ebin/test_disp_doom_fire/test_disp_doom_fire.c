@@ -38,7 +38,7 @@ static void test_doom_fire(int fd, uint32_t fmt, int max_frames) {
     return;
 
   size_t fire_bytes = (size_t)w * (size_t)h;
-  size_t bpp = eos_display_format_bytes_per_pixel(fmt);
+  size_t bpp = eos_disp_format_bytes_per_pixel(fmt);
   size_t frame_bytes = fire_bytes * bpp;
 
   uint8_t *fire = (uint8_t *)eos_psram_malloc_prefer(fire_bytes);

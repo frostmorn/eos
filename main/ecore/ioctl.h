@@ -14,7 +14,6 @@
 #define EOS_I2C_ADDR_MIN 0x08
 #define EOS_I2C_ADDR_SCAN_MAX 0x77
 #define EOS_I2C_ADDR_MAX 0x7F
-#define I2C_ADDR_MAX EOS_I2C_ADDR_MAX
 #define EOS_I2C_ADDR_TABLE_SIZE (EOS_I2C_ADDR_MAX + 1)
 #define EOS_I2C_DEFAULT_TIMEOUT_MS 1000
 
@@ -49,11 +48,11 @@
 #ifndef EOS_QEMU_DISPLAY_HEIGHT
 #define EOS_QEMU_DISPLAY_HEIGHT EOS_DISPLAY_DEFAULT_HEIGHT
 #endif
-#define ST7789_GRAM_WIDTH 240
-#define ST7789_GRAM_HEIGHT 320
-#define ST7789_DMA_STRIP_BYTES 8192U
-#define RGB_QEMU_BPP_16 16
-#define RGB_QEMU_BPP_32 32
+#define EOS_ST7789_GRAM_WIDTH 240
+#define EOS_ST7789_GRAM_HEIGHT 320
+#define EOS_ST7789_DMA_STRIP_BYTES 8192U
+#define EOS_RGB_QEMU_BPP_16 16
+#define EOS_RGB_QEMU_BPP_32 32
 #define EOS_QEMU_VRAM_MAX_BYTES 0x1d4c00
 #define EOS_RGB565_RED_MASK 0xF800
 #define EOS_RGB565_GREEN_MASK 0x07E0
@@ -62,21 +61,20 @@
 
 // Storage offsets
 #define EOS_STORAGE_BAD_OFFSET (-1)
-#define BAD_OFFSET EOS_STORAGE_BAD_OFFSET
 
 // Peripheral limits & queues
 #define EOS_ADC_TOTAL_CHANNELS 32
 
-#define GPIO_KEYBOARD_QUEUE_SIZE 32
-#define GPIO_KEYBOARD_DEBOUNCE_US 35000
-#define BRIDGE_MAX_PORTS 8
-#define RAW_PACKET_QUEUE_SIZE 16
+#define EOS_GPIO_KEYBOARD_QUEUE_SIZE 32
+#define EOS_GPIO_KEYBOARD_DEBOUNCE_US 35000
+#define EOS_BRIDGE_MAX_PORTS 8
+#define EOS_RAW_PACKET_QUEUE_SIZE 16
 
-#define WIFI_CONNECTED_BIT    (1UL << 0)
-#define WIFI_FAIL_BIT         (1UL << 1)
-#define WIFI_SCAN_DONE_BIT    (1UL << 2)
+#define EOS_WIFI_CONNECTED_BIT    (1UL << 0)
+#define EOS_WIFI_FAIL_BIT         (1UL << 1)
+#define EOS_WIFI_SCAN_DONE_BIT    (1UL << 2)
 
-typedef eos_rect_t eos_display_rect_t;
+typedef eos_rect_t eos_disp_rect_t;
 
 // Display color formats (T14)
 typedef enum {
@@ -86,7 +84,7 @@ typedef enum {
   EOS_DISPLAY_FMT_RGB888      = 3,
   EOS_DISPLAY_FMT_GRAY8       = 4,
   EOS_DISPLAY_FMT_MONO1       = 5,
-} eos_display_format_t;
+} eos_disp_format_t;
 
 #define EOS_DISPLAY_FMT_BIT(fmt)        (1U << (fmt))
 #define EOS_DISPLAY_FMT_MASK_RGB565     EOS_DISPLAY_FMT_BIT(EOS_DISPLAY_FMT_RGB565)
@@ -94,7 +92,7 @@ typedef enum {
 #define EOS_DISPLAY_FMT_MASK_GRAY8      EOS_DISPLAY_FMT_BIT(EOS_DISPLAY_FMT_GRAY8)
 #define EOS_DISPLAY_FMT_MASK_MONO1      EOS_DISPLAY_FMT_BIT(EOS_DISPLAY_FMT_MONO1)
 
-static inline size_t eos_display_format_bytes_per_pixel(uint32_t fmt) {
+static inline size_t eos_disp_format_bytes_per_pixel(uint32_t fmt) {
   switch (fmt) {
   case EOS_DISPLAY_FMT_GRAY8:
   case EOS_DISPLAY_FMT_MONO1:
@@ -328,8 +326,8 @@ typedef enum {
   EOS_DISPLAY_IOCTL_GET_HEIGHT, // uint32_t *height
   EOS_DISPLAY_IOCTL_GET_OFFSET_X, // uint32_t *offset_x
   EOS_DISPLAY_IOCTL_GET_OFFSET_Y, // uint32_t *offset_y
-  EOS_DISPLAY_IOCTL_SET_WINDOW, // const eos_display_rect_t *rect
-  EOS_DISPLAY_IOCTL_GET_WINDOW, // eos_display_rect_t *rect
+  EOS_DISPLAY_IOCTL_SET_WINDOW, // const eos_disp_rect_t *rect
+  EOS_DISPLAY_IOCTL_GET_WINDOW, // eos_disp_rect_t *rect
   EOS_DISPLAY_IOCTL_FLUSH,      // no args (flush immediate / commit)
   EOS_DISPLAY_IOCTL_LOCK,       // no args (lock display panel mutual exclusion)
   EOS_DISPLAY_IOCTL_UNLOCK,     // no args (unlock display panel mutual exclusion)

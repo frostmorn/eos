@@ -874,12 +874,12 @@ static void test_vfs_fd_churn_and_reap(test_ctx_t *ctx) {
   ssize_t w2 = write(2, "[TEST_STDERR_WRITE]\n", 20);
   report_test(ctx, "vfs: write to stderr (fd 2) succeeds", w2 == 20);
 
-  pthread_t churn_ths[CHURN_THREADS];
-  vfs_churn_ctx_t churn_ctxs[CHURN_THREADS];
+  pthread_t churn_ths[TEST_CHURN_THREADS];
+  vfs_churn_ctx_t churn_ctxs[TEST_CHURN_THREADS];
   bool churn_spawned = true;
-  for (int i = 0; i < CHURN_THREADS; i++) {
+  for (int i = 0; i < TEST_CHURN_THREADS; i++) {
     churn_ctxs[i].id = i;
-    churn_ctxs[i].iterations = CHURN_ITERS;
+    churn_ctxs[i].iterations = TEST_CHURN_ITERS;
     churn_ctxs[i].success_count = 0;
     if (pthread_create(&churn_ths[i], NULL, vfs_churn_worker, &churn_ctxs[i]) != 0) {
       churn_spawned = false;
@@ -887,10 +887,10 @@ static void test_vfs_fd_churn_and_reap(test_ctx_t *ctx) {
   }
   report_test(ctx, "vfs: concurrent fd churn threads started", churn_spawned);
   bool all_churn_ok = churn_spawned;
-  for (int i = 0; i < CHURN_THREADS; i++) {
+  for (int i = 0; i < TEST_CHURN_THREADS; i++) {
     if (churn_spawned) {
       pthread_join(churn_ths[i], NULL);
-      if (churn_ctxs[i].success_count != CHURN_ITERS) {
+      if (churn_ctxs[i].success_count != TEST_CHURN_ITERS) {
         all_churn_ok = false;
       }
     }

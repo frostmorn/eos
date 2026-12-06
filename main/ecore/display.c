@@ -26,14 +26,14 @@ static eos_disp_state_t s_disp = {
     .disp_lock = NULL,
 };
 
-static void eos_display_ensure_lock(void) {
+static void eos_disp_ensure_lock(void) {
   if (!s_disp.disp_lock) {
     s_disp.disp_lock = xSemaphoreCreateRecursiveMutex();
   }
 }
 
 static inline void eos_disp_lock(void) {
-  eos_display_ensure_lock();
+  eos_disp_ensure_lock();
   if (s_disp.disp_lock) {
     xSemaphoreTakeRecursive(s_disp.disp_lock, portMAX_DELAY);
   }
@@ -45,7 +45,7 @@ static inline void eos_disp_unlock(void) {
   }
 }
 
-static const char *eos_display_resolve_path(pid_t pid) {
+static const char *eos_disp_resolve_path(pid_t pid) {
   const char *fb = eos_proc_getenv_pid(pid, "EOS_DISPLAY");
   if (!fb || !fb[0]) {
     fb = eos_proc_getenv_pid(pid, "EOS_FB");
@@ -56,7 +56,7 @@ static const char *eos_display_resolve_path(pid_t pid) {
   return fb;
 }
 
-static void eos_display_format_cleanup_locked(void) {
+static void eos_disp_format_cleanup_locked(void) {
   if (s_disp.owner_pid > 0 && s_disp.fb_path[0] != '\0') {
     int fd = open(s_disp.fb_path, O_RDWR);
     if (fd >= 0) {
@@ -71,21 +71,21 @@ static void eos_display_format_cleanup_locked(void) {
   }
 }
 
-static void eos_display_format_cleanup_hook(void *arg) {
+static void eos_disp_format_cleanup_hook(void *arg) {
   (void)arg;
   eos_disp_lock();
-  eos_display_format_cleanup_locked();
+  eos_disp_format_cleanup_locked();
   eos_disp_unlock();
 }
 
-int eos_display_apply_format_pid(pid_t pid, uint32_t req_fmt) {
+int eos_disp_apply_format_pid(pid_t pid, uint32_t req_fmt) {
   if (req_fmt == EOS_DISPLAY_FMT_UNSPECIFIED) {
     return 0;
   }
 
   eos_disp_lock();
 
-  const char *fb_path = eos_display_resolve_path(pid);
+  const char *fb_path = eos_disp_resolve_path(pid);
   int fd = open(fb_path, O_RDWR);
   if (fd < 0) {
     EOS_LOGE("display: cannot open '%s' for format negotiation: %s", fb_path, strerror(errno));
@@ -140,7 +140,7 @@ int eos_display_apply_format_pid(pid_t pid, uint32_t req_fmt) {
   s_disp.active_fmt = req_fmt;
   strlcpy(s_disp.fb_path, fb_path, sizeof(s_disp.fb_path));
 
-  eos_proc_on_exit_pid(pid, eos_display_format_cleanup_hook, NULL, "display_format_restore");
+  eos_proc_on_exit_pid(pid, eos_disp_format_cleanup_hook, NULL, "display_format_restore");
 
   EOS_LOGI("display: PID %d claimed '%s' with format %u (original %u)",
            (int)pid, fb_path, (unsigned int)req_fmt, (unsigned int)orig_fmt);
@@ -149,16 +149,16 @@ int eos_display_apply_format_pid(pid_t pid, uint32_t req_fmt) {
   return 0;
 }
 
-void eos_display_release_format_pid(pid_t pid) {
+void eos_disp_release_format_pid(pid_t pid) {
   eos_disp_lock();
   if (s_disp.owner_pid == pid) {
-    eos_display_format_cleanup_locked();
+    eos_disp_format_cleanup_locked();
   }
   eos_disp_unlock();
-  eos_proc_cancel_exit_match(pid, eos_display_format_cleanup_hook, NULL);
+  eos_proc_cancel_exit_match(pid, eos_disp_format_cleanup_hook, NULL);
 }
 
-uint32_t eos_display_get_active_format(const char *fb_path) {
+uint32_t eos_disp_get_active_format(const char *fb_path) {
   const char *path = (fb_path && fb_path[0]) ? fb_path : "/dev/fb0";
   int fd = open(path, O_RDONLY);
   if (fd < 0) {
@@ -170,11 +170,11 @@ uint32_t eos_display_get_active_format(const char *fb_path) {
   return fmt;
 }
 
-pid_t eos_display_get_owner_pid(void) {
+pid_t eos_disp_get_owner_pid(void) {
   return s_disp.owner_pid;
 }
 
-const char *eos_display_default_fb_path(void) {
+const char *eos_disp_default_fb_path(void) {
   const char *env = getenv("EOS_FB");
   if (env && env[0] != '\0') {
     return env;
@@ -185,7 +185,7 @@ const char *eos_display_default_fb_path(void) {
   return "/dev/fb0";
 }
 
-const char *eos_display_role_fb_path(const char *role) {
+const char *eos_disp_role_fb_path(const char *role) {
   const char *env = getenv("EOS_FB");
   if (env && env[0] != '\0') {
     return env;
@@ -198,5 +198,5 @@ const char *eos_display_role_fb_path(const char *role) {
       return (access("/dev/vfb2", F_OK) == 0) ? "/dev/vfb2" : "/dev/fb0";
     }
   }
-  return eos_display_default_fb_path();
+  return eos_disp_default_fb_path();
 }

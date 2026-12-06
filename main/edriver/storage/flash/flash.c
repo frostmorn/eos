@@ -116,7 +116,7 @@ off_t driver_storage_flash_lseek(eos_dev_t *dev, int fd, off_t offset, int whenc
 
   if (!state || state->sector_size == 0) {
     errno = EINVAL;
-    return BAD_OFFSET;
+    return EOS_STORAGE_BAD_OFFSET;
   }
 
   off_t max_sectors = (off_t)(state->size / state->sector_size);
@@ -135,12 +135,12 @@ off_t driver_storage_flash_lseek(eos_dev_t *dev, int fd, off_t offset, int whenc
     break;
   default:
     errno = EINVAL;
-    return BAD_OFFSET;
+    return EOS_STORAGE_BAD_OFFSET;
   }
 
   if (target_sector < 0 || target_sector > max_sectors) {
     errno = EINVAL;
-    return BAD_OFFSET;
+    return EOS_STORAGE_BAD_OFFSET;
   }
 
   state->offset = (size_t)target_sector * state->sector_size;

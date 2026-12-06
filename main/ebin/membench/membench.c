@@ -61,7 +61,7 @@ static float bench_write(void *buf, size_t block) {
   size_t words = block / sizeof(uint32_t);
 
   int64_t start = esp_timer_get_time();
-  int64_t end = start + BENCH_DURATION_US;
+  int64_t end = start + MEMBENCH_DURATION_US;
 
   uint64_t bytes = 0;
   uint32_t value = 0xAAAAAAAA;
@@ -79,7 +79,7 @@ static float bench_write(void *buf, size_t block) {
 
   usleep(MEMBENCH_COOLDOWN_US);
 
-  return (float)bytes / (elapsed / 1e6f) / MB;
+  return (float)bytes / (elapsed / 1e6f) / MEMBENCH_MIB;
 }
 
 static float bench_read(void *buf, size_t block) {
@@ -90,7 +90,7 @@ static float bench_read(void *buf, size_t block) {
   volatile uint32_t sink;
 
   int64_t start = esp_timer_get_time();
-  int64_t end = start + BENCH_DURATION_US;
+  int64_t end = start + MEMBENCH_DURATION_US;
 
   uint64_t bytes = 0;
 
@@ -124,7 +124,7 @@ static float bench_read(void *buf, size_t block) {
 
   usleep(MEMBENCH_COOLDOWN_US);
 
-  return (float)bytes / (elapsed / 1e6f) / MB;
+  return (float)bytes / (elapsed / 1e6f) / MEMBENCH_MIB;
 }
 
 static float bench_copy(void *dst, void *src, size_t block) {
@@ -134,7 +134,7 @@ static float bench_copy(void *dst, void *src, size_t block) {
   size_t words = block / sizeof(uint32_t);
 
   int64_t start = esp_timer_get_time();
-  int64_t end = start + BENCH_DURATION_US;
+  int64_t end = start + MEMBENCH_DURATION_US;
 
   uint64_t bytes = 0;
 
@@ -150,7 +150,7 @@ static float bench_copy(void *dst, void *src, size_t block) {
 
   usleep(MEMBENCH_COOLDOWN_US);
 
-  return (float)bytes / (elapsed / 1e6f) / MB;
+  return (float)bytes / (elapsed / 1e6f) / MEMBENCH_MIB;
 }
 
 // ── Main ──────────────────────────────────────────────────────

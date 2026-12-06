@@ -113,9 +113,9 @@ bool driver_display_st7789_init(eos_dev_t *dev) {
   int32_t native_w = eos_cfg_get_i(dev->cfg, "width", EOS_DISPLAY_DEFAULT_HEIGHT);
   int32_t native_h = eos_cfg_get_i(dev->cfg, "height", EOS_DISPLAY_DEFAULT_WIDTH);
   int32_t native_gap_x =
-      eos_cfg_get_i(dev->cfg, "gap_x", (ST7789_GRAM_WIDTH - native_w) / 2);
+      eos_cfg_get_i(dev->cfg, "gap_x", (EOS_ST7789_GRAM_WIDTH - native_w) / 2);
   int32_t native_gap_y =
-      eos_cfg_get_i(dev->cfg, "gap_y", (ST7789_GRAM_HEIGHT - native_h) / 2);
+      eos_cfg_get_i(dev->cfg, "gap_y", (EOS_ST7789_GRAM_HEIGHT - native_h) / 2);
 
   uint8_t rotation = eos_cfg_get_i(dev->cfg, "rotation", 0);
 
@@ -188,9 +188,9 @@ bool driver_display_st7789_init(eos_dev_t *dev) {
   // Pre-allocate two persistent ping-pong DMA strip buffers so asynchronous
   // queued SPI DMA transfers are never overwritten or freed while in flight.
   state->dma_buf[0] =
-      heap_caps_malloc(ST7789_DMA_STRIP_BYTES, MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
+      heap_caps_malloc(EOS_ST7789_DMA_STRIP_BYTES, MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
   state->dma_buf[1] =
-      heap_caps_malloc(ST7789_DMA_STRIP_BYTES, MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
+      heap_caps_malloc(EOS_ST7789_DMA_STRIP_BYTES, MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
   state->dma_idx = 0;
   state->disp_lock = xSemaphoreCreateRecursiveMutex();
 
@@ -212,7 +212,7 @@ bool driver_display_st7789_init(eos_dev_t *dev) {
 
 ssize_t driver_display_st7789_write(eos_dev_t *dev, int fd, const void *buf, size_t len) {
   (void)fd;
-  size_t bytes_per_pixel = eos_display_format_bytes_per_pixel(EOS_DISPLAY_FMT_RGB565);
+  size_t bytes_per_pixel = eos_disp_format_bytes_per_pixel(EOS_DISPLAY_FMT_RGB565);
   if (!dev || !dev->state || !buf || len == 0 || (len % bytes_per_pixel) != 0) {
     errno = EINVAL;
     return -1;
@@ -239,8 +239,8 @@ ssize_t driver_display_st7789_write(eos_dev_t *dev, int fd, const void *buf, siz
   // dma_buf[0] and dma_buf[1] guarantees the previous strip's DMA transfer
   // has completed before its buffer is reused on the next strip.
   if (st->dma_buf[0] && st->dma_buf[1] &&
-      row_bytes <= ST7789_DMA_STRIP_BYTES) {
-    uint32_t strip_h = (uint32_t)(ST7789_DMA_STRIP_BYTES / row_bytes);
+      row_bytes <= EOS_ST7789_DMA_STRIP_BYTES) {
+    uint32_t strip_h = (uint32_t)(EOS_ST7789_DMA_STRIP_BYTES / row_bytes);
     if (strip_h == 0)
       strip_h = 1;
     if (strip_h > total_rows)
@@ -297,11 +297,11 @@ int driver_display_st7789_ioctl(eos_dev_t *dev, int fd, int cmd, va_list args) {
     return 0;
   }
   case EOS_DISPLAY_IOCTL_SET_WINDOW:
-    return eos_clip_rect_set(&st->clip, va_arg(args, const eos_display_rect_t *),
+    return eos_clip_rect_set(&st->clip, va_arg(args, const eos_disp_rect_t *),
                             (uint32_t)st->width, (uint32_t)st->height);
   case EOS_DISPLAY_IOCTL_GET_WINDOW:
     return eos_clip_rect_get(&st->clip, (uint32_t)st->width, (uint32_t)st->height,
-                            va_arg(args, eos_display_rect_t *));
+                            va_arg(args, eos_disp_rect_t *));
   case EOS_DISPLAY_IOCTL_LOCK:
     if (st->disp_lock) xSemaphoreTakeRecursive(st->disp_lock, portMAX_DELAY);
     return 0;
