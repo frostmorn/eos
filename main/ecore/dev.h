@@ -57,10 +57,10 @@ size_t eos_dev_count(void);
 eos_dev_t *eos_dev_get(size_t index);
 
 // Initializes device tree
-void eos_devtree_init();
+void eos_dev_init();
 
 // Returns a pointer to root device
-eos_dev_t *eos_devtree_root();
+eos_dev_t *eos_dev_root();
 
 // Allocates a new device or returns NULL in case of error
 // and sets errno value

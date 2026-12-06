@@ -24,7 +24,7 @@ void *eos_main(void *data) {
   eos_vfs_init();
   eos_log_init();
   eos_mcucap_init();
-  eos_devtree_init();
+  eos_dev_init();
   eos_fs_init();
   eos_elf_init_symbols();
 

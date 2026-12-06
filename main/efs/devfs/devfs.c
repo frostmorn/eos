@@ -250,7 +250,7 @@ static int devfs_stat(void *ctx, const char *path, struct stat *st) {
 
 static int devfs_link(void *ctx, const char *n1, const char *n2) {
   (void)ctx;
-  return eos_drv_link(eos_devtree_root(), n1, n2);
+  return eos_drv_link(eos_dev_root(), n1, n2);
 }
 
 static int devfs_unlink(void *ctx, const char *path) {
@@ -271,21 +271,21 @@ static int devfs_unlink(void *ctx, const char *path) {
 
 static int devfs_rename(void *ctx, const char *src, const char *dst) {
   (void)ctx;
-  return eos_drv_rename(eos_devtree_root(), src, dst);
+  return eos_drv_rename(eos_dev_root(), src, dst);
 }
 
 static int devfs_mkdir(void *ctx, const char *path, mode_t mode) {
   (void)ctx;
   if (path && *path == '/')
     path++;
-  return eos_drv_mkdir(eos_devtree_root(), path, mode);
+  return eos_drv_mkdir(eos_dev_root(), path, mode);
 }
 
 static int devfs_rmdir(void *ctx, const char *path) {
   (void)ctx;
   if (path && *path == '/')
     path++;
-  return eos_drv_rmdir(eos_devtree_root(), path);
+  return eos_drv_rmdir(eos_dev_root(), path);
 }
 
 static int devfs_access(void *ctx, const char *path, int amode) {
@@ -415,7 +415,7 @@ static struct dirent *devfs_readdir(void *ctx, eos_vfs_dir_t *pdir) {
     if (dev->name[0] == '\0')
       continue;
 
-    if (dev == eos_devtree_root())
+    if (dev == eos_dev_root())
       continue;
 
     memset(&dir->entry, 0, sizeof(dir->entry));

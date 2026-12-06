@@ -278,7 +278,7 @@ static int perform_attach(const char *scope, const char *drv_name, const char *p
   eos_dev_t *parent = NULL;
   if (parent_name && parent_name[0]) {
     if (strcmp(parent_name, "root") == 0) {
-      parent = eos_devtree_root();
+      parent = eos_dev_root();
     } else {
       parent = eos_dev_find_by_name(parent_name);
     }
@@ -287,7 +287,7 @@ static int perform_attach(const char *scope, const char *drv_name, const char *p
       return -1;
     }
   } else {
-    parent = eos_devtree_root();
+    parent = eos_dev_root();
   }
 
   eos_dev_t *dev = eos_dev_alloc();
@@ -430,7 +430,7 @@ static int cmd_detach(const char *dev_name) {
     return 1;
   }
 
-  if (dev == eos_devtree_root()) {
+  if (dev == eos_dev_root()) {
     fprintf(stderr, "devctl: cannot detach root bus device\n");
     return 1;
   }

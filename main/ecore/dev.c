@@ -68,7 +68,7 @@ void eos_dev_assign_name(eos_dev_t *dev) {
     dev->name[0] = '\0';
 }
 
-void eos_devtree_init() {
+void eos_dev_init() {
   bool prev_h = eos_proc_heap_tracking_disable();
   kv_init(s_devices);
 
@@ -86,7 +86,7 @@ void eos_devtree_init() {
   eos_proc_heap_tracking_restore(prev_h);
 }
 
-eos_dev_t *eos_devtree_root() {
+eos_dev_t *eos_dev_root() {
   if (kv_size(s_devices) == 0) return NULL;
   return kv_A(s_devices, 0);
 }
