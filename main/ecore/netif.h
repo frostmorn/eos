@@ -21,7 +21,6 @@ extern "C" {
 #define EOS_NETIF_FLAG_PROMISC     (1U << 5) // Promiscuous mode enabled
 
 #define EOS_NETIF_MAX_IFACES 16
-#define EOS_DEFAULT_WLAN_DEV "/dev/wifi0"
 #define EOS_MAX_SSID_LEN     33
 #define EOS_MAX_PASSPHRASE_LEN 64
 
