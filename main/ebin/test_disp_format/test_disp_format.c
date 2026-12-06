@@ -1,6 +1,6 @@
 #include "test_disp_format.h"
 #include "ecore/bin.h"
-#include "ecore/display.h"
+#include "ecore/disp.h"
 #include "ecore/ioctl.h"
 
 #include <errno.h>

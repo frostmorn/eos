@@ -7,7 +7,7 @@
 #include <string.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
-#include "ecore/display.h"
+#include "ecore/disp.h"
 #include "ecore/ioctl.h"
 #include "emisc/fancymacro.h"
 #include "emisc/strlimits.h"

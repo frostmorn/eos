@@ -1,5 +1,5 @@
 #include "ecore/bin.h"
-#include "ecore/display.h"
+#include "ecore/disp.h"
 #include "efs/binfs/binfs.h"
 #include "ecore/elf.h"
 #include "efs/pipefs/pipefs.h"

@@ -1,5 +1,5 @@
 #include "ecore/bin.h"
-#include "ecore/display.h"
+#include "ecore/disp.h"
 #include "ecore/ioctl.h"
 #include "ebin/bar_common.h"
 #include "ebin/lvfont_render.h"

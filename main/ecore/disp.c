@@ -1,4 +1,4 @@
-#include "ecore/display.h"
+#include "ecore/disp.h"
 #include "ecore/proc.h"
 #include "emisc/strlimits.h"
 #include "emisc/fancymacro.h"

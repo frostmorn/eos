@@ -1,6 +1,6 @@
 #include "ecore/bin.h"
 #include "ecore/dev.h"
-#include "ecore/display.h"
+#include "ecore/disp.h"
 #include "ecore/elf.h"
 #include "ecore/ioctl.h"
 #include "ecore/proc.h"
