@@ -8,7 +8,7 @@
 // ability to write 1 or 0
 ///////////////////////////////////////////////////////////////////////
 
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/dev.h"
 #include "ecore/drv.h"
 #include "ecore/ioctl.h"
@@ -69,7 +69,7 @@ bool driver_bus_gpio_init(eos_dev_t *dev) {
 
   for (int i = 0; i < SOC_GPIO_PIN_COUNT; i++) {
     // Skip claimed pins
-    if (!eos_cap_is_free(EOS_CAPS_GPIO, i))
+    if (!eos_mcucap_is_free(EOS_MCUCAP_GPIO, i))
       continue;
     // Setup defult pin modes for each gpio
 
@@ -144,7 +144,7 @@ int driver_bus_gpio_open(eos_dev_t *dev, const char *path, int flags,
   }
 
   // Claiming pin
-  if (!eos_cap_claim(EOS_CAPS_GPIO, gpioNum, dev)) {
+  if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, gpioNum, dev)) {
     errno = EBUSY;
     return -1;
   }
@@ -154,7 +154,7 @@ int driver_bus_gpio_open(eos_dev_t *dev, const char *path, int flags,
     state->pins[gpioNum].task_owner = xTaskGetCurrentTaskHandle();
   } else {
     errno = EBUSY;
-    eos_cap_release(EOS_CAPS_GPIO, gpioNum, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, gpioNum, dev);
     return -1;
   }
 
@@ -169,7 +169,7 @@ int driver_bus_gpio_close(eos_dev_t *dev, int fd) {
   }
 
   // Release pin
-  eos_cap_release(EOS_CAPS_GPIO, fd, dev);
+  eos_mcucap_release(EOS_MCUCAP_GPIO, fd, dev);
 
   // Free pin related data
   gpio_bus_state_t *state = dev->state;
@@ -399,7 +399,7 @@ struct dirent *driver_bus_gpio_readdir(eos_dev_t *dev, DIR *pdir) {
 
     // Only expose pins that are valid, managed by bus/gpio, and not claimed by another device
     if (GPIO_IS_VALID_GPIO(pin) && state->pins[pin].cfg.pin_bit_mask != 0) {
-      if (eos_cap_is_free(EOS_CAPS_GPIO, pin) ||
+      if (eos_mcucap_is_free(EOS_MCUCAP_GPIO, pin) ||
           state->pins[pin].task_owner != NULL) {
         memset(&gpdir->entry, 0, sizeof(gpdir->entry));
         gpdir->entry.d_type = DT_CHR;

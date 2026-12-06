@@ -1,5 +1,5 @@
 #include "procfs.h"
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/dev.h"
 #include "ecore/drv.h"
 #include "ecore/proc.h"
@@ -862,7 +862,7 @@ static char *procfs_gen_static_file(const char *p) {
   if (strcmp(p, "uptime") == 0) return procfs_gen_uptime();
   if (strcmp(p, "loadavg") == 0) return procfs_gen_loadavg();
   if (strcmp(p, "stat") == 0) return procfs_gen_stat();
-  if (strcmp(p, "capabilities") == 0) return eos_capsmgr_dump_proc();
+  if (strcmp(p, "capabilities") == 0) return eos_mcucap_dump_proc();
   return NULL;
 }
 

@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/dev.h"
 #include "ecore/drv.h"
 #include "ecore/input.h"
@@ -85,13 +85,13 @@ bool driver_input_gt911_init(eos_dev_t *dev) {
   }
 
   // Claim reset and interrupt GPIOs if configured
-  if (rst_pin >= 0 && !eos_cap_claim(EOS_CAPS_GPIO, rst_pin, dev)) {
+  if (rst_pin >= 0 && !eos_mcucap_claim(EOS_MCUCAP_GPIO, rst_pin, dev)) {
     free(st);
     dev->state = NULL;
     return false;
   }
-  if (int_pin >= 0 && !eos_cap_claim(EOS_CAPS_GPIO, int_pin, dev)) {
-    if (rst_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, rst_pin, dev);
+  if (int_pin >= 0 && !eos_mcucap_claim(EOS_MCUCAP_GPIO, int_pin, dev)) {
+    if (rst_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, rst_pin, dev);
     free(st);
     dev->state = NULL;
     return false;
@@ -106,8 +106,8 @@ bool driver_input_gt911_init(eos_dev_t *dev) {
   esp_err_t err = esp_lcd_new_panel_io_i2c(bus_handle, &tp_io_cfg, &st->tp_io);
   if (err != ESP_OK) {
     EOS_LOGE("gt911: esp_lcd_new_panel_io_i2c failed: %s", esp_err_to_name(err));
-    if (rst_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, rst_pin, dev);
-    if (int_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, int_pin, dev);
+    if (rst_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, rst_pin, dev);
+    if (int_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, int_pin, dev);
     free(st);
     dev->state = NULL;
     return false;
@@ -133,8 +133,8 @@ bool driver_input_gt911_init(eos_dev_t *dev) {
   if (err != ESP_OK) {
     EOS_LOGE("gt911: esp_lcd_touch_new_i2c_gt911 failed: %s", esp_err_to_name(err));
     esp_lcd_panel_io_del(st->tp_io);
-    if (rst_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, rst_pin, dev);
-    if (int_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, int_pin, dev);
+    if (rst_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, rst_pin, dev);
+    if (int_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, int_pin, dev);
     free(st);
     dev->state = NULL;
     return false;
@@ -156,8 +156,8 @@ void driver_input_gt911_shutdown(eos_dev_t *dev) {
     esp_lcd_panel_io_del(st->tp_io);
   }
 
-  if (st->rst_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, st->rst_pin, dev);
-  if (st->int_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, st->int_pin, dev);
+  if (st->rst_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, st->rst_pin, dev);
+  if (st->int_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, st->int_pin, dev);
 
   free(st);
   dev->state = NULL;

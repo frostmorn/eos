@@ -9,7 +9,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/drv.h"
 #include "ecore/ioctl.h"
 #include "emisc/psram_alloc.h"
@@ -73,20 +73,20 @@ static void st7789_apply_placement(st7789_state_t *state, int32_t native_w,
 // ── Driver functions ──────────────────────────────────────────
 
 static bool st7789_claim_pins(eos_dev_t *dev, int32_t cs_pin, int32_t dc_pin, int32_t en_pin, int32_t rst_pin) {
-  if (!eos_cap_claim(EOS_CAPS_GPIO, cs_pin, dev)) return false;
-  if (!eos_cap_claim(EOS_CAPS_GPIO, dc_pin, dev)) {
-    eos_cap_release(EOS_CAPS_GPIO, cs_pin, dev);
+  if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, cs_pin, dev)) return false;
+  if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, dc_pin, dev)) {
+    eos_mcucap_release(EOS_MCUCAP_GPIO, cs_pin, dev);
     return false;
   }
-  if (en_pin >= 0 && !eos_cap_claim(EOS_CAPS_GPIO, en_pin, dev)) {
-    eos_cap_release(EOS_CAPS_GPIO, dc_pin, dev);
-    eos_cap_release(EOS_CAPS_GPIO, cs_pin, dev);
+  if (en_pin >= 0 && !eos_mcucap_claim(EOS_MCUCAP_GPIO, en_pin, dev)) {
+    eos_mcucap_release(EOS_MCUCAP_GPIO, dc_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, cs_pin, dev);
     return false;
   }
-  if (rst_pin >= 0 && !eos_cap_claim(EOS_CAPS_GPIO, rst_pin, dev)) {
-    if (en_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, en_pin, dev);
-    eos_cap_release(EOS_CAPS_GPIO, dc_pin, dev);
-    eos_cap_release(EOS_CAPS_GPIO, cs_pin, dev);
+  if (rst_pin >= 0 && !eos_mcucap_claim(EOS_MCUCAP_GPIO, rst_pin, dev)) {
+    if (en_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, en_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, dc_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, cs_pin, dev);
     return false;
   }
   return true;
@@ -95,11 +95,11 @@ static bool st7789_claim_pins(eos_dev_t *dev, int32_t cs_pin, int32_t dc_pin, in
 static void st7789_release_pins(eos_dev_t *dev, int32_t cs_pin, int32_t dc_pin, int32_t en_pin, int32_t rst_pin) {
   if (en_pin >= 0) {
     gpio_set_level(en_pin, 0);
-    eos_cap_release(EOS_CAPS_GPIO, en_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, en_pin, dev);
   }
-  if (rst_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, rst_pin, dev);
-  eos_cap_release(EOS_CAPS_GPIO, dc_pin, dev);
-  eos_cap_release(EOS_CAPS_GPIO, cs_pin, dev);
+  if (rst_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, rst_pin, dev);
+  eos_mcucap_release(EOS_MCUCAP_GPIO, dc_pin, dev);
+  eos_mcucap_release(EOS_MCUCAP_GPIO, cs_pin, dev);
 }
 
 bool driver_display_st7789_init(eos_dev_t *dev) {
@@ -391,13 +391,13 @@ void driver_display_st7789_shutdown(eos_dev_t *dev) {
 
   if (en_pin >= 0) {
     gpio_set_level(en_pin, 0);
-    eos_cap_release(EOS_CAPS_GPIO, en_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, en_pin, dev);
   }
 
-  eos_cap_release(EOS_CAPS_GPIO, cs_pin, dev);
-  eos_cap_release(EOS_CAPS_GPIO, dc_pin, dev);
+  eos_mcucap_release(EOS_MCUCAP_GPIO, cs_pin, dev);
+  eos_mcucap_release(EOS_MCUCAP_GPIO, dc_pin, dev);
   if (rst_pin >= 0)
-    eos_cap_release(EOS_CAPS_GPIO, rst_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, rst_pin, dev);
 
   free(state);
   dev->state = NULL;

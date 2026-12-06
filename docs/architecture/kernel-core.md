@@ -35,7 +35,7 @@ Every driver in EOS (`eos_drv_t`) is statically registered at compile-time into 
 
 Hardware resources on ESP32 microcontrollers (such as GPIO pins, I2C ports, SPI hosts, UART channels, and LEDC PWM channels) are governed by the **Capability Manager (`capsmgr`)**:
 
-* **Conflict Prevention:** `eos_cap_claim(eos_cap_type_t type, int32_t no, eos_dev_t *dev)` checks and records resource ownership. Attempting to claim an already-claimed resource returns `false`, preventing driver misconfiguration or pin conflicts.
+* **Conflict Prevention:** `eos_mcucap_claim(eos_mcucap_type_t type, int32_t no, eos_dev_t *dev)` checks and records resource ownership. Attempting to claim an already-claimed resource returns `false`, preventing driver misconfiguration or pin conflicts.
 * **Reserved Hardware Protection:** At initialization (`eos_capsmgr_init()`), system-reserved pins (strapping pins, flash/PSRAM pins, UART console pins, USB pins) are automatically claimed with a `NULL` owner to block accidental peripheral assignment.
 * **Ownership Transfer:** Claims made by `NULL` (system reserved) can be transferred to specific device drivers when explicitly overridden during device initialization or attachment.
 

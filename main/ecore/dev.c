@@ -1,5 +1,5 @@
 #include "dev.h"
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/drv.h"
 #include "ecore/fs.h"
 #include "ecore/proc.h"
@@ -353,7 +353,7 @@ static int eos_dev_detach_internal(eos_dev_t *dev) {
   eos_drv_shutdown(dev);
 
   // Release all capabilities claimed by this device
-  eos_cap_release_all_dev(dev);
+  eos_mcucap_release_all_dev(dev);
 
   // Unlink dev from the tree. Any child that refused detach_req above
   // (still attached at this point) gets reparented onto dev->parent

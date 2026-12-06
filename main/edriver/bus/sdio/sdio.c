@@ -25,7 +25,7 @@
 #include <sd_pwr_ctrl_by_on_chip_ldo.h>
 #endif
 
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/dev.h"
 #include "ecore/drv.h"
 #include "ecore/ioctl.h"
@@ -118,15 +118,15 @@ static void sdio_init_pins(eos_dev_t *dev, sdio_state_t *st) {
   st->wp_pin = eos_pin_get_no(dev->pins, "wp");
   st->rst_pin = eos_pin_get_no(dev->pins, "rst");
 
-  if (st->clk_pin >= 0) eos_cap_claim(EOS_CAPS_GPIO, st->clk_pin, dev);
-  if (st->cmd_pin >= 0) eos_cap_claim(EOS_CAPS_GPIO, st->cmd_pin, dev);
-  if (st->d0_pin >= 0) eos_cap_claim(EOS_CAPS_GPIO, st->d0_pin, dev);
-  if (st->d1_pin >= 0) eos_cap_claim(EOS_CAPS_GPIO, st->d1_pin, dev);
-  if (st->d2_pin >= 0) eos_cap_claim(EOS_CAPS_GPIO, st->d2_pin, dev);
-  if (st->d3_pin >= 0) eos_cap_claim(EOS_CAPS_GPIO, st->d3_pin, dev);
-  if (st->cd_pin >= 0) eos_cap_claim(EOS_CAPS_GPIO, st->cd_pin, dev);
-  if (st->wp_pin >= 0) eos_cap_claim(EOS_CAPS_GPIO, st->wp_pin, dev);
-  if (st->rst_pin >= 0) eos_cap_claim(EOS_CAPS_GPIO, st->rst_pin, dev);
+  if (st->clk_pin >= 0) eos_mcucap_claim(EOS_MCUCAP_GPIO, st->clk_pin, dev);
+  if (st->cmd_pin >= 0) eos_mcucap_claim(EOS_MCUCAP_GPIO, st->cmd_pin, dev);
+  if (st->d0_pin >= 0) eos_mcucap_claim(EOS_MCUCAP_GPIO, st->d0_pin, dev);
+  if (st->d1_pin >= 0) eos_mcucap_claim(EOS_MCUCAP_GPIO, st->d1_pin, dev);
+  if (st->d2_pin >= 0) eos_mcucap_claim(EOS_MCUCAP_GPIO, st->d2_pin, dev);
+  if (st->d3_pin >= 0) eos_mcucap_claim(EOS_MCUCAP_GPIO, st->d3_pin, dev);
+  if (st->cd_pin >= 0) eos_mcucap_claim(EOS_MCUCAP_GPIO, st->cd_pin, dev);
+  if (st->wp_pin >= 0) eos_mcucap_claim(EOS_MCUCAP_GPIO, st->wp_pin, dev);
+  if (st->rst_pin >= 0) eos_mcucap_claim(EOS_MCUCAP_GPIO, st->rst_pin, dev);
 }
 
 #if SOC_SDMMC_HOST_SUPPORTED
@@ -254,15 +254,15 @@ void driver_bus_sdio_shutdown(eos_dev_t *dev) {
 #endif
 #endif
 
-  if (st->clk_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, st->clk_pin, dev);
-  if (st->cmd_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, st->cmd_pin, dev);
-  if (st->d0_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, st->d0_pin, dev);
-  if (st->d1_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, st->d1_pin, dev);
-  if (st->d2_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, st->d2_pin, dev);
-  if (st->d3_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, st->d3_pin, dev);
-  if (st->cd_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, st->cd_pin, dev);
-  if (st->wp_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, st->wp_pin, dev);
-  if (st->rst_pin >= 0) eos_cap_release(EOS_CAPS_GPIO, st->rst_pin, dev);
+  if (st->clk_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, st->clk_pin, dev);
+  if (st->cmd_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, st->cmd_pin, dev);
+  if (st->d0_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, st->d0_pin, dev);
+  if (st->d1_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, st->d1_pin, dev);
+  if (st->d2_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, st->d2_pin, dev);
+  if (st->d3_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, st->d3_pin, dev);
+  if (st->cd_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, st->cd_pin, dev);
+  if (st->wp_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, st->wp_pin, dev);
+  if (st->rst_pin >= 0) eos_mcucap_release(EOS_MCUCAP_GPIO, st->rst_pin, dev);
 
   if (st->bus_mutex) {
     vSemaphoreDelete(st->bus_mutex);

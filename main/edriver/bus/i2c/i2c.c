@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/dev.h"
 #include "ecore/drv.h"
 #include "ecore/ioctl.h"
@@ -64,13 +64,13 @@ static esp_err_t bus_activate_locked(eos_dev_t *dev, i2c_bus_state_t *st) {
     return ESP_ERR_INVALID_STATE;
   }
 
-  if (!eos_cap_claim(EOS_CAPS_GPIO, st->sda_pin, dev)) {
+  if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, st->sda_pin, dev)) {
     EOS_LOGE("i2c: failed to claim SDA GPIO %d", st->sda_pin);
     return ESP_ERR_NOT_FOUND;
   }
-  if (!eos_cap_claim(EOS_CAPS_GPIO, st->scl_pin, dev)) {
+  if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, st->scl_pin, dev)) {
     EOS_LOGE("i2c: failed to claim SCL GPIO %d", st->scl_pin);
-    eos_cap_release(EOS_CAPS_GPIO, st->sda_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, st->sda_pin, dev);
     return ESP_ERR_NOT_FOUND;
   }
 
@@ -88,8 +88,8 @@ static esp_err_t bus_activate_locked(eos_dev_t *dev, i2c_bus_state_t *st) {
   esp_err_t err = i2c_new_master_bus(&bus_cfg, &st->i2c_bus);
   if (err != ESP_OK) {
     EOS_LOGE("i2c: i2c_new_master_bus failed: %s", esp_err_to_name(err));
-    eos_cap_release(EOS_CAPS_GPIO, st->scl_pin, dev);
-    eos_cap_release(EOS_CAPS_GPIO, st->sda_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, st->scl_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, st->sda_pin, dev);
     return err;
   }
 
@@ -120,11 +120,11 @@ static void bus_deactivate_locked(eos_dev_t *dev, i2c_bus_state_t *st) {
 
   if (st->pins_claimed) {
     if (st->scl_pin >= 0) {
-      eos_cap_release(EOS_CAPS_GPIO, st->scl_pin, dev);
+      eos_mcucap_release(EOS_MCUCAP_GPIO, st->scl_pin, dev);
       gpio_reset_pin((gpio_num_t)st->scl_pin);
     }
     if (st->sda_pin >= 0) {
-      eos_cap_release(EOS_CAPS_GPIO, st->sda_pin, dev);
+      eos_mcucap_release(EOS_MCUCAP_GPIO, st->sda_pin, dev);
       gpio_reset_pin((gpio_num_t)st->sda_pin);
     }
     st->pins_claimed = false;
@@ -156,17 +156,17 @@ static bool validate_reconfigure_pins(eos_dev_t *dev, i2c_bus_state_t *st, int n
 
 static bool i2c_claim_new_pins(eos_dev_t *dev, int new_sda, int old_sda, int new_scl, int old_scl) {
   if (new_sda != old_sda && new_sda >= 0) {
-    if (!eos_cap_claim(EOS_CAPS_GPIO, new_sda, dev)) {
+    if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, new_sda, dev)) {
       EOS_LOGE("i2c: failed to claim new SDA GPIO %d", new_sda);
       errno = EBUSY;
       return false;
     }
   }
   if (new_scl != old_scl && new_scl >= 0) {
-    if (!eos_cap_claim(EOS_CAPS_GPIO, new_scl, dev)) {
+    if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, new_scl, dev)) {
       EOS_LOGE("i2c: failed to claim new SCL GPIO %d", new_scl);
       if (new_sda != old_sda && new_sda >= 0) {
-        eos_cap_release(EOS_CAPS_GPIO, new_sda, dev);
+        eos_mcucap_release(EOS_MCUCAP_GPIO, new_sda, dev);
       }
       errno = EBUSY;
       return false;
@@ -177,11 +177,11 @@ static bool i2c_claim_new_pins(eos_dev_t *dev, int new_sda, int old_sda, int new
 
 static void i2c_release_old_pins(eos_dev_t *dev, int new_sda, int old_sda, int new_scl, int old_scl) {
   if (new_sda != old_sda && old_sda >= 0) {
-    eos_cap_release(EOS_CAPS_GPIO, old_sda, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, old_sda, dev);
     gpio_reset_pin((gpio_num_t)old_sda);
   }
   if (new_scl != old_scl && old_scl >= 0) {
-    eos_cap_release(EOS_CAPS_GPIO, old_scl, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, old_scl, dev);
     gpio_reset_pin((gpio_num_t)old_scl);
   }
 }
@@ -226,9 +226,9 @@ static int reconfigure_pins_locked(eos_dev_t *dev, int new_sda, int new_scl) {
       esp_err_t err = i2c_new_master_bus(&bus_cfg, &st->i2c_bus);
       if (err != ESP_OK) {
         EOS_LOGE("i2c: failed to recreate master bus: %s", esp_err_to_name(err));
-        eos_cap_release(EOS_CAPS_GPIO, new_scl, dev);
+        eos_mcucap_release(EOS_MCUCAP_GPIO, new_scl, dev);
         gpio_reset_pin((gpio_num_t)new_scl);
-        eos_cap_release(EOS_CAPS_GPIO, new_sda, dev);
+        eos_mcucap_release(EOS_MCUCAP_GPIO, new_sda, dev);
         gpio_reset_pin((gpio_num_t)new_sda);
         st->pins_claimed = false;
         errno = EIO;
@@ -309,7 +309,7 @@ bool driver_bus_i2c_init(eos_dev_t *dev) {
   st->pullup = pullup;
 
   // Claim I2C controller resource in capsmgr
-  if (!eos_cap_claim(EOS_CAPS_I2C, port, dev)) {
+  if (!eos_mcucap_claim(EOS_MCUCAP_I2C, port, dev)) {
     EOS_LOGE("i2c: I2C port %d already claimed", port);
     free(st);
     dev->state = NULL;
@@ -319,7 +319,7 @@ bool driver_bus_i2c_init(eos_dev_t *dev) {
   st->bus_mutex = xSemaphoreCreateMutex();
   if (!st->bus_mutex) {
     EOS_LOGE("i2c: failed to create bus mutex");
-    eos_cap_release(EOS_CAPS_I2C, port, dev);
+    eos_mcucap_release(EOS_MCUCAP_I2C, port, dev);
     free(st);
     dev->state = NULL;
     return false;
@@ -347,7 +347,7 @@ void driver_bus_i2c_shutdown(eos_dev_t *dev) {
     st->bus_mutex = NULL;
   }
 
-  eos_cap_release(EOS_CAPS_I2C, st->port, dev);
+  eos_mcucap_release(EOS_MCUCAP_I2C, st->port, dev);
 
   free(st);
   dev->state = NULL;

@@ -2,7 +2,7 @@
 
 #include "ecore/ioctl.h"
 #include "ecore/drv.h"
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "emisc/psram_alloc.h"
 #include <driver/spi_master.h>
 
@@ -39,35 +39,35 @@ bool driver_bus_spi_init(eos_dev_t *dev) {
   };
 
   // Claim SPI peripheral
-  if (!eos_cap_claim(EOS_CAPS_SPI, state->host, dev)) {
+  if (!eos_mcucap_claim(EOS_MCUCAP_SPI, state->host, dev)) {
     free(state);
     return false;
   }
 
   // Claim pins
   if (state->bus_cfg.sclk_io_num >= 0) {
-    eos_cap_claim(EOS_CAPS_GPIO, state->bus_cfg.sclk_io_num, dev);
+    eos_mcucap_claim(EOS_MCUCAP_GPIO, state->bus_cfg.sclk_io_num, dev);
   }
   if (state->bus_cfg.mosi_io_num >= 0) {
-    eos_cap_claim(EOS_CAPS_GPIO, state->bus_cfg.mosi_io_num, dev);
+    eos_mcucap_claim(EOS_MCUCAP_GPIO, state->bus_cfg.mosi_io_num, dev);
   }
   if (state->bus_cfg.miso_io_num >= 0) {
-    eos_cap_claim(EOS_CAPS_GPIO, state->bus_cfg.miso_io_num, dev);
+    eos_mcucap_claim(EOS_MCUCAP_GPIO, state->bus_cfg.miso_io_num, dev);
   }
 
   esp_err_t err =
       spi_bus_initialize(state->host, &state->bus_cfg, SPI_DMA_CH_AUTO);
   if (err != ESP_OK) {
     if (state->bus_cfg.sclk_io_num >= 0) {
-      eos_cap_release(EOS_CAPS_GPIO, state->bus_cfg.sclk_io_num, dev);
+      eos_mcucap_release(EOS_MCUCAP_GPIO, state->bus_cfg.sclk_io_num, dev);
     }
     if (state->bus_cfg.mosi_io_num >= 0) {
-      eos_cap_release(EOS_CAPS_GPIO, state->bus_cfg.mosi_io_num, dev);
+      eos_mcucap_release(EOS_MCUCAP_GPIO, state->bus_cfg.mosi_io_num, dev);
     }
     if (state->bus_cfg.miso_io_num >= 0) {
-      eos_cap_release(EOS_CAPS_GPIO, state->bus_cfg.miso_io_num, dev);
+      eos_mcucap_release(EOS_MCUCAP_GPIO, state->bus_cfg.miso_io_num, dev);
     }
-    eos_cap_release(EOS_CAPS_SPI, state->host, dev);
+    eos_mcucap_release(EOS_MCUCAP_SPI, state->host, dev);
     free(state);
     return false;
   }
@@ -99,15 +99,15 @@ void driver_bus_spi_shutdown(eos_dev_t *dev) {
     return;
 
   spi_bus_free(state->host);
-  eos_cap_release(EOS_CAPS_SPI, state->host, dev);
+  eos_mcucap_release(EOS_MCUCAP_SPI, state->host, dev);
   if (state->bus_cfg.sclk_io_num >= 0) {
-    eos_cap_release(EOS_CAPS_GPIO, state->bus_cfg.sclk_io_num, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, state->bus_cfg.sclk_io_num, dev);
   }
   if (state->bus_cfg.mosi_io_num >= 0) {
-    eos_cap_release(EOS_CAPS_GPIO, state->bus_cfg.mosi_io_num, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, state->bus_cfg.mosi_io_num, dev);
   }
   if (state->bus_cfg.miso_io_num >= 0) {
-    eos_cap_release(EOS_CAPS_GPIO, state->bus_cfg.miso_io_num, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, state->bus_cfg.miso_io_num, dev);
   }
   free(state);
   dev->state = NULL;

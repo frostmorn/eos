@@ -84,7 +84,7 @@ dev->state = st;
 ### 2. Capability Claiming (`capsmgr`)
 During `init()`, the driver must declare all physical pins and hardware peripherals using the Capability Manager (`capsmgr`):
 ```c
-if (!eos_cap_claim(EOS_CAP_GPIO, pin, dev)) {
+if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, pin, dev)) {
   EOS_LOGE(TAG, "GPIO %d already claimed by another peripheral", pin);
   return -EBUSY;
 }
@@ -93,7 +93,7 @@ if (!eos_cap_claim(EOS_CAP_GPIO, pin, dev)) {
 ### 3. Graceful Teardown (`shutdown`)
 When a device is detached (`devctl detach <name>` or recursive tree teardown), `shutdown(dev)` is called:
 - All hardware timers, DMA channels, and interrupts are stopped.
-- Claimed capabilities are freed (`eos_cap_release_all(dev)`).
+- Claimed capabilities are freed (`eos_mcucap_release_all(dev)`).
 - Working memory in `dev->state` is freed.
 
 ---

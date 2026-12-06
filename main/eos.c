@@ -1,4 +1,4 @@
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/dev.h"
 #include "ecore/elf.h"
 #include "ecore/fs.h"
@@ -23,7 +23,7 @@ void *eos_main(void *data) {
   eos_proc_init();
   eos_vfs_init();
   eos_log_init();
-  eos_capsmgr_init();
+  eos_mcucap_init();
   eos_devtree_init();
   eos_fs_init();
   eos_elf_init_symbols();

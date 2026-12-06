@@ -48,7 +48,7 @@
 // Using 49 as count so pin number == array index directly.
 #define EOS_GPIO_COUNT SOC_GPIO_PIN_COUNT
 
-// Reserved pins — claiming these will be rejected by eos_cap_claim().
+// Reserved pins — claiming these will be rejected by eos_mcucap_claim().
 // Covers:
 //   19, 20         — USB D-/D+ (used by ESP-IDF USB stack)
 //   22, 23, 24, 25 — do not exist on ESP32-S3 silicon

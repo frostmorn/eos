@@ -13,7 +13,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/drv.h"
 #include "ecore/ioctl.h"
 #include "emisc/psram_alloc.h"
@@ -330,7 +330,7 @@ bool driver_display_st7701s_init(eos_dev_t *dev) {
 
   // Claim GPIOs
   if (rst_pin >= 0) {
-    if (!eos_cap_claim(EOS_CAPS_GPIO, rst_pin, dev)) {
+    if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, rst_pin, dev)) {
       free(state);
       dev->state = NULL;
       return false;
@@ -338,9 +338,9 @@ bool driver_display_st7701s_init(eos_dev_t *dev) {
   }
 
   if (bl_pin >= 0) {
-    if (!eos_cap_claim(EOS_CAPS_GPIO, bl_pin, dev)) {
+    if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, bl_pin, dev)) {
       if (rst_pin >= 0)
-        eos_cap_release(EOS_CAPS_GPIO, rst_pin, dev);
+        eos_mcucap_release(EOS_MCUCAP_GPIO, rst_pin, dev);
       free(state);
       dev->state = NULL;
       return false;
@@ -355,9 +355,9 @@ bool driver_display_st7701s_init(eos_dev_t *dev) {
     if (state->ldo_phy)
       esp_ldo_release_channel(state->ldo_phy);
     if (bl_pin >= 0)
-      eos_cap_release(EOS_CAPS_GPIO, bl_pin, dev);
+      eos_mcucap_release(EOS_MCUCAP_GPIO, bl_pin, dev);
     if (rst_pin >= 0)
-      eos_cap_release(EOS_CAPS_GPIO, rst_pin, dev);
+      eos_mcucap_release(EOS_MCUCAP_GPIO, rst_pin, dev);
     free(state);
     dev->state = NULL;
     return false;
@@ -369,9 +369,9 @@ bool driver_display_st7701s_init(eos_dev_t *dev) {
     if (state->ldo_phy)
       esp_ldo_release_channel(state->ldo_phy);
     if (bl_pin >= 0)
-      eos_cap_release(EOS_CAPS_GPIO, bl_pin, dev);
+      eos_mcucap_release(EOS_MCUCAP_GPIO, bl_pin, dev);
     if (rst_pin >= 0)
-      eos_cap_release(EOS_CAPS_GPIO, rst_pin, dev);
+      eos_mcucap_release(EOS_MCUCAP_GPIO, rst_pin, dev);
     free(state);
     dev->state = NULL;
     return false;
@@ -557,10 +557,10 @@ void driver_display_st7701s_shutdown(eos_dev_t *dev) {
   }
 
   if (state->bl_pin >= 0) {
-    eos_cap_release(EOS_CAPS_GPIO, state->bl_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, state->bl_pin, dev);
   }
   if (state->rst_pin >= 0) {
-    eos_cap_release(EOS_CAPS_GPIO, state->rst_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, state->rst_pin, dev);
   }
 
   free(state);

@@ -8,7 +8,7 @@
 #include <driver/sdmmc_host.h>
 #endif
 
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/part.h"
 #include "ecore/drv.h"
 #include "ecore/ioctl.h"
@@ -64,7 +64,7 @@ static bool init_sd_card_sdio(eos_dev_t *dev, sd_state_t *state) {
 
 static bool init_sd_card_spi(eos_dev_t *dev, sd_state_t *state) {
   int32_t cs_pin = eos_pin_get_no(dev->pins, "cs");
-  if (cs_pin < 0 || !eos_cap_claim(EOS_CAPS_GPIO, cs_pin, dev)) {
+  if (cs_pin < 0 || !eos_mcucap_claim(EOS_MCUCAP_GPIO, cs_pin, dev)) {
     return false;
   }
 
@@ -192,7 +192,7 @@ void driver_storage_sd_shutdown(eos_dev_t *dev) {
 
     int32_t cs_pin = eos_pin_get_no(dev->pins, "cs");
     if (cs_pin >= 0)
-      eos_cap_release(EOS_CAPS_GPIO, cs_pin, dev);
+      eos_mcucap_release(EOS_MCUCAP_GPIO, cs_pin, dev);
   }
 
   // Cleanup

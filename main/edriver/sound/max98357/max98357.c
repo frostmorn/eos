@@ -14,7 +14,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/drv.h"
 #include "ecore/ioctl.h"
 #include "ecore/log.h"
@@ -239,19 +239,19 @@ static bool max98357_init_pins(eos_dev_t *dev, max98357_state_t *st) {
   if (st->dout_pin < 0) st->dout_pin = eos_pin_get_no(dev->pins, "din");
   if (st->dout_pin < 0) st->dout_pin = 2;
 
-  if (!eos_cap_claim(EOS_CAPS_GPIO, st->bclk_pin, dev)) {
+  if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, st->bclk_pin, dev)) {
     EOS_LOGE("max98357: failed to claim bclk pin %" PRId32, st->bclk_pin);
     return false;
   }
-  if (!eos_cap_claim(EOS_CAPS_GPIO, st->ws_pin, dev)) {
+  if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, st->ws_pin, dev)) {
     EOS_LOGE("max98357: failed to claim ws pin %" PRId32, st->ws_pin);
-    eos_cap_release(EOS_CAPS_GPIO, st->bclk_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, st->bclk_pin, dev);
     return false;
   }
-  if (!eos_cap_claim(EOS_CAPS_GPIO, st->dout_pin, dev)) {
+  if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, st->dout_pin, dev)) {
     EOS_LOGE("max98357: failed to claim dout pin %" PRId32, st->dout_pin);
-    eos_cap_release(EOS_CAPS_GPIO, st->ws_pin, dev);
-    eos_cap_release(EOS_CAPS_GPIO, st->bclk_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, st->ws_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, st->bclk_pin, dev);
     return false;
   }
   return true;
@@ -346,9 +346,9 @@ static bool driver_sound_max98357_init(eos_dev_t *dev) {
   max98357_parse_mult_delay(dev, st);
 
   if (!max98357_setup_channel(st)) {
-    eos_cap_release(EOS_CAPS_GPIO, st->dout_pin, dev);
-    eos_cap_release(EOS_CAPS_GPIO, st->ws_pin, dev);
-    eos_cap_release(EOS_CAPS_GPIO, st->bclk_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, st->dout_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, st->ws_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, st->bclk_pin, dev);
     vSemaphoreDelete(st->audio_lock);
     free(st);
     dev->state = NULL;
@@ -388,13 +388,13 @@ static void driver_sound_max98357_shutdown(eos_dev_t *dev) {
   }
 
   if (st->dout_pin >= 0) {
-    eos_cap_release(EOS_CAPS_GPIO, st->dout_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, st->dout_pin, dev);
   }
   if (st->ws_pin >= 0) {
-    eos_cap_release(EOS_CAPS_GPIO, st->ws_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, st->ws_pin, dev);
   }
   if (st->bclk_pin >= 0) {
-    eos_cap_release(EOS_CAPS_GPIO, st->bclk_pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, st->bclk_pin, dev);
   }
 
   if (st->audio_lock) {

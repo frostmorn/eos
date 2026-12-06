@@ -12,7 +12,7 @@
 #include <driver/ledc.h>
 #include <esp_err.h>
 
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/dev.h"
 #include "ecore/drv.h"
 #include "ecore/ioctl.h"
@@ -67,7 +67,7 @@ static int32_t pwm_allocate_timer(eos_dev_t *dev, uint32_t freq_hz, int32_t req_
       if (out_owner) *out_owner = false;
       return req_timer;
     }
-    if (!eos_cap_claim(EOS_CAPS_LEDC_TIMER, req_timer, dev)) {
+    if (!eos_mcucap_claim(EOS_MCUCAP_LEDC_TIMER, req_timer, dev)) {
       EOS_LOGE("pwm: timer %" PRId32 " claim failed", req_timer);
       return -1;
     }
@@ -81,9 +81,9 @@ static int32_t pwm_allocate_timer(eos_dev_t *dev, uint32_t freq_hz, int32_t req_
     return shared_timer;
   }
 
-  int32_t max_timers = eos_cap_get_max_id(EOS_CAPS_LEDC_TIMER);
+  int32_t max_timers = eos_mcucap_get_max_id(EOS_MCUCAP_LEDC_TIMER);
   for (int32_t i = 0; i < max_timers; i++) {
-    if (eos_cap_claim(EOS_CAPS_LEDC_TIMER, i, dev)) {
+    if (eos_mcucap_claim(EOS_MCUCAP_LEDC_TIMER, i, dev)) {
       if (out_owner) *out_owner = true;
       return i;
     }
@@ -95,16 +95,16 @@ static int32_t pwm_allocate_timer(eos_dev_t *dev, uint32_t freq_hz, int32_t req_
 
 static int32_t pwm_allocate_channel(eos_dev_t *dev, int32_t req_channel) {
   if (req_channel >= 0) {
-    if (!eos_cap_claim(EOS_CAPS_LEDC_CHANNEL, req_channel, dev)) {
+    if (!eos_mcucap_claim(EOS_MCUCAP_LEDC_CHANNEL, req_channel, dev)) {
       EOS_LOGE("pwm: channel %" PRId32 " claim failed", req_channel);
       return -1;
     }
     return req_channel;
   }
 
-  int32_t max_channels = eos_cap_get_max_id(EOS_CAPS_LEDC_CHANNEL);
+  int32_t max_channels = eos_mcucap_get_max_id(EOS_MCUCAP_LEDC_CHANNEL);
   for (int32_t i = 0; i < max_channels; i++) {
-    if (eos_cap_claim(EOS_CAPS_LEDC_CHANNEL, i, dev)) {
+    if (eos_mcucap_claim(EOS_MCUCAP_LEDC_CHANNEL, i, dev)) {
       return i;
     }
   }
@@ -166,7 +166,7 @@ static void pwm_release_shared_timer_if_unused(eos_dev_t *dev, int32_t timer_idx
     }
   }
   if (!in_use) {
-    eos_cap_release(EOS_CAPS_LEDC_TIMER, timer_idx, dev);
+    eos_mcucap_release(EOS_MCUCAP_LEDC_TIMER, timer_idx, dev);
   }
 }
 
@@ -187,7 +187,7 @@ bool driver_bus_pwm_init(eos_dev_t *dev) {
   int32_t req_chan = eos_cfg_get_i(dev->cfg, "channel", -1);
   uint32_t polarity = (uint32_t)eos_cfg_get_i(dev->cfg, "polarity", 0);
 
-  if (!eos_cap_claim(EOS_CAPS_GPIO, pin, dev)) {
+  if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, pin, dev)) {
     EOS_LOGE("pwm: GPIO %" PRId32 " already in use", pin);
     return false;
   }
@@ -195,22 +195,22 @@ bool driver_bus_pwm_init(eos_dev_t *dev) {
   bool timer_owner = false;
   int32_t timer_idx = pwm_allocate_timer(dev, freq, req_timer, &timer_owner);
   if (timer_idx < 0) {
-    eos_cap_release(EOS_CAPS_GPIO, pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, pin, dev);
     return false;
   }
 
   int32_t channel_idx = pwm_allocate_channel(dev, req_chan);
   if (channel_idx < 0) {
-    if (timer_owner) eos_cap_release(EOS_CAPS_LEDC_TIMER, timer_idx, dev);
-    eos_cap_release(EOS_CAPS_GPIO, pin, dev);
+    if (timer_owner) eos_mcucap_release(EOS_MCUCAP_LEDC_TIMER, timer_idx, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, pin, dev);
     return false;
   }
 
   pwm_dev_state_t *st = (pwm_dev_state_t *)calloc(1, sizeof(pwm_dev_state_t));
   if (!st) {
-    eos_cap_release(EOS_CAPS_LEDC_CHANNEL, channel_idx, dev);
-    if (timer_owner) eos_cap_release(EOS_CAPS_LEDC_TIMER, timer_idx, dev);
-    eos_cap_release(EOS_CAPS_GPIO, pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_LEDC_CHANNEL, channel_idx, dev);
+    if (timer_owner) eos_mcucap_release(EOS_MCUCAP_LEDC_TIMER, timer_idx, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, pin, dev);
     return false;
   }
 
@@ -240,9 +240,9 @@ bool driver_bus_pwm_init(eos_dev_t *dev) {
   if (err != ESP_OK) {
     EOS_LOGE("pwm: ledc_timer_config failed: %s", esp_err_to_name(err));
     free(st);
-    eos_cap_release(EOS_CAPS_LEDC_CHANNEL, channel_idx, dev);
-    if (timer_owner) eos_cap_release(EOS_CAPS_LEDC_TIMER, timer_idx, dev);
-    eos_cap_release(EOS_CAPS_GPIO, pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_LEDC_CHANNEL, channel_idx, dev);
+    if (timer_owner) eos_mcucap_release(EOS_MCUCAP_LEDC_TIMER, timer_idx, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, pin, dev);
     return false;
   }
 
@@ -261,9 +261,9 @@ bool driver_bus_pwm_init(eos_dev_t *dev) {
   if (err != ESP_OK) {
     EOS_LOGE("pwm: ledc_channel_config failed: %s", esp_err_to_name(err));
     free(st);
-    eos_cap_release(EOS_CAPS_LEDC_CHANNEL, channel_idx, dev);
-    if (timer_owner) eos_cap_release(EOS_CAPS_LEDC_TIMER, timer_idx, dev);
-    eos_cap_release(EOS_CAPS_GPIO, pin, dev);
+    eos_mcucap_release(EOS_MCUCAP_LEDC_CHANNEL, channel_idx, dev);
+    if (timer_owner) eos_mcucap_release(EOS_MCUCAP_LEDC_TIMER, timer_idx, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, pin, dev);
     return false;
   }
 
@@ -281,9 +281,9 @@ void driver_bus_pwm_shutdown(eos_dev_t *dev) {
   ledc_stop(LEDC_LOW_SPEED_MODE, (ledc_channel_t)st->channel_idx, 0);
   gpio_set_direction(st->pin, GPIO_MODE_INPUT);
 
-  eos_cap_release(EOS_CAPS_LEDC_CHANNEL, st->channel_idx, dev);
+  eos_mcucap_release(EOS_MCUCAP_LEDC_CHANNEL, st->channel_idx, dev);
   pwm_release_shared_timer_if_unused(dev, st->timer_idx);
-  eos_cap_release(EOS_CAPS_GPIO, st->pin, dev);
+  eos_mcucap_release(EOS_MCUCAP_GPIO, st->pin, dev);
 
   free(st);
   dev->state = NULL;

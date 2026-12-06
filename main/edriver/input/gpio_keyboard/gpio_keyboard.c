@@ -8,7 +8,7 @@
 #include <errno.h>
 #include <stdatomic.h>
 
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/dev.h"
 #include "ecore/drv.h"
 #include "ecore/input.h"
@@ -92,9 +92,9 @@ bool driver_input_gpio_keyboard_init(eos_dev_t *dev) {
     for (eos_pin_t *p = dev->pins; p->key != NULL; p++) {
       if (state->key_count >= 16) break;
       int gpio_num = p->val;
-      if (!eos_cap_claim(EOS_CAPS_GPIO, gpio_num, dev)) {
+      if (!eos_mcucap_claim(EOS_MCUCAP_GPIO, gpio_num, dev)) {
         for (int j = 0; j < state->key_count; j++) {
-          eos_cap_release(EOS_CAPS_GPIO, state->keys[j].gpio_num, dev);
+          eos_mcucap_release(EOS_MCUCAP_GPIO, state->keys[j].gpio_num, dev);
         }
         if (state->sem_event) {
           vSemaphoreDelete(state->sem_event);
@@ -141,7 +141,7 @@ void driver_input_gpio_keyboard_shutdown(eos_dev_t *dev) {
   }
 
   for (int i = 0; i < state->key_count; i++) {
-    eos_cap_release(EOS_CAPS_GPIO, state->keys[i].gpio_num, dev);
+    eos_mcucap_release(EOS_MCUCAP_GPIO, state->keys[i].gpio_num, dev);
   }
   if (state->sem_event) {
     vSemaphoreDelete(state->sem_event);

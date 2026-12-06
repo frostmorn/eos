@@ -1,6 +1,6 @@
 #ifdef EOS_DRV_BUS_USB_ENABLED
 
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/dev.h"
 #include "ecore/drv.h"
 #include "ecore/fs.h"

@@ -18,7 +18,7 @@
 #include "emisc/fancymacro.h"
 #include "emisc/strlimits.h"
 
-#include "ecore/capsmgr.h"
+#include "ecore/mcucap.h"
 #include "ecore/dev.h"
 #include "ecore/drv.h"
 #include "ecore/ioctl.h"
@@ -75,7 +75,7 @@ static bool adc_ensure_pin(adc_bus_state_t *st, eos_dev_t *dev, int32_t pin) {
 
   // Claim GPIO capability if free
   if (!st->pin_claimed[idx]) {
-    if (eos_cap_claim(EOS_CAPS_GPIO, pin, dev)) {
+    if (eos_mcucap_claim(EOS_MCUCAP_GPIO, pin, dev)) {
       st->pin_claimed[idx] = true;
       st->claimed_pins[idx] = pin;
     }
@@ -236,7 +236,7 @@ static void driver_bus_adc_shutdown(eos_dev_t *dev) {
     }
 #endif
     if (st->pin_claimed[i]) {
-      eos_cap_release(EOS_CAPS_GPIO, st->claimed_pins[i], dev);
+      eos_mcucap_release(EOS_MCUCAP_GPIO, st->claimed_pins[i], dev);
       st->pin_claimed[i] = false;
     }
   }
