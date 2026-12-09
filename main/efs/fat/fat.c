@@ -259,12 +259,12 @@ int eos_fat_mount(const char *source, const char *target, uint32_t flags, const 
   if (!dev) return -1;
 
   bool result = false;
-  int rc = eos_dev_ioctl_call(dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_MOUNT, target, &result);
+  int rc = eos_dev_ioctl(dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_MOUNT, target, &result);
   if (rc != 0 || !result) return -1;
 
   fat_mount_ctx_t *fc = eos_psram_calloc_prefer(1, sizeof(fat_mount_ctx_t));
   if (!fc) {
-    (void)eos_dev_ioctl_call(dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_UMOUNT, &result);
+    (void)eos_dev_ioctl(dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_UMOUNT, &result);
     return -1;
   }
   strlcpy(fc->prefix, target, sizeof(fc->prefix));
@@ -272,7 +272,7 @@ int eos_fat_mount(const char *source, const char *target, uint32_t flags, const 
 
   esp_err_t err = eos_vfs_register_ops(target, &s_fat_vfs_ops, fc);
   if (err != ESP_OK) {
-    (void)eos_dev_ioctl_call(dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_UMOUNT, &result);
+    (void)eos_dev_ioctl(dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_UMOUNT, &result);
     eos_psram_free(fc);
     return -1;
   }
@@ -288,7 +288,7 @@ int eos_fat_umount(const char *target, void *ctx, uint32_t flags) {
 
   if (fc && fc->dev) {
     bool result = false;
-    (void)eos_dev_ioctl_call(fc->dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_UMOUNT, &result);
+    (void)eos_dev_ioctl(fc->dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_UMOUNT, &result);
     eos_psram_free(fc);
   }
   return 0;

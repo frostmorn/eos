@@ -156,7 +156,7 @@ const char *eos_fs_detect_type(const char *bdev_path) {
   if (!dev) return "fat";
 
   uint8_t part_type = 0;
-  if (eos_dev_ioctl_call(dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_GET_PART_TYPE, &part_type) == 0) {
+  if (eos_dev_ioctl(dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_GET_PART_TYPE, &part_type) == 0) {
     if (eos_part_is_fat(part_type)) {
       return "vfat";
     }

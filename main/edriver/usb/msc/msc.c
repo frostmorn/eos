@@ -124,10 +124,10 @@ static void msc_open_backing_locked(eos_usb_msc_state_t *st) {
   if (st->backing_dev) {
     uint32_t sec_sz = 0;
     uint32_t cap = 0;
-    if (eos_dev_ioctl_call(st->backing_dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_GET_SECTOR_SIZE, &sec_sz) == 0 && sec_sz > 0) {
+    if (eos_dev_ioctl(st->backing_dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_GET_SECTOR_SIZE, &sec_sz) == 0 && sec_sz > 0) {
       st->sector_size = sec_sz;
     }
-    if (eos_dev_ioctl_call(st->backing_dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_GET_CAPACITY, &cap) == 0 && cap > 0) {
+    if (eos_dev_ioctl(st->backing_dev, EOS_DRV_FD, EOS_STORAGE_IOCTL_GET_CAPACITY, &cap) == 0 && cap > 0) {
       st->sector_count = cap;
     } else {
       off_t end = eos_dev_lseek(st->backing_dev, EOS_DRV_FD, 0, SEEK_END);
@@ -156,7 +156,7 @@ static void msc_open_backing_locked(eos_usb_msc_state_t *st) {
         eos_dev_t *pdev = eos_dev_find_by_name(part_name);
         if (pdev) {
           bool umount_ok = false;
-          (void)eos_dev_ioctl_call(pdev, EOS_DRV_FD, EOS_STORAGE_IOCTL_UMOUNT, &umount_ok);
+          (void)eos_dev_ioctl(pdev, EOS_DRV_FD, EOS_STORAGE_IOCTL_UMOUNT, &umount_ok);
         }
       }
     }

@@ -199,7 +199,7 @@ static int st7701s_set_brightness(st7701s_state_t *st, uint32_t b) {
   st->brightness = (uint8_t)b;
   eos_dev_t *pdev = eos_dev_find_by_name(st->pwm_dev_name[0] ? st->pwm_dev_name : "pwm0");
   if (pdev) {
-    eos_dev_ioctl_call(pdev, EOS_DRV_FD, EOS_PWM_IOCTL_SET_DUTY, b);
+    eos_dev_ioctl(pdev, EOS_DRV_FD, EOS_PWM_IOCTL_SET_DUTY, b);
   } else if (st->bl_pin >= 0) {
     if (st->bl_ledc_active) {
       uint32_t hw = (b * 1023) / EOS_PERCENT_MAX;

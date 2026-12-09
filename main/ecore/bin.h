@@ -59,8 +59,8 @@ typedef struct {
   // description to be used in GUI menus, etc.
   char description[EOS_MID_STR_LEN];
   // Minimum dimensions required by binary
-  uint16_t min_w;
-  uint16_t min_h;
+  uint16_t min_disp_w;
+  uint16_t min_disp_h;
   // Default toolbar hint text
   char hint[EOS_MID_STR_LEN];
   // bin entry point

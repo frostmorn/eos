@@ -87,7 +87,6 @@ off_t eos_dev_lseek(eos_dev_t *dev, int fd, off_t offset, int whence);
 ssize_t eos_dev_pread(eos_dev_t *dev, int fd, void *dst, size_t size, off_t offset);
 ssize_t eos_dev_pwrite(eos_dev_t *dev, int fd, const void *src, size_t size, off_t offset);
 int eos_dev_ioctl(eos_dev_t *dev, int fd, int cmd, ...);
-int eos_dev_ioctl_call(eos_dev_t *dev, int fd, int cmd, ...);
 DIR *eos_dev_opendir(eos_dev_t *dev, const char *path);
 struct dirent *eos_dev_readdir(eos_dev_t *dev, DIR *pdir);
 long eos_dev_telldir(eos_dev_t *dev, DIR *pdir);

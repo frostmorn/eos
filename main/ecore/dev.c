@@ -481,16 +481,6 @@ int eos_dev_ioctl(eos_dev_t *dev, int fd, int cmd, ...) {
   return ret;
 }
 
-int eos_dev_ioctl_call(eos_dev_t *dev, int fd, int cmd, ...) {
-  va_list args;
-  va_start(args, cmd);
-  bool prev_k = eos_proc_enter_kernel();
-  int ret = eos_drv_ioctl(dev, fd, cmd, args);
-  eos_proc_leave_kernel(prev_k);
-  va_end(args);
-  return ret;
-}
-
 DIR *eos_dev_opendir(eos_dev_t *dev, const char *path) {
   return eos_drv_opendir(dev, path);
 }
